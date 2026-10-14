@@ -19,7 +19,7 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm exec tsx e2e/prepare-db.ts && pnpm --filter web exec next dev --port ${PORT}`,
+    command: `pnpm exec tsx e2e/prepare-db.ts && pnpm knowledge:ingest && pnpm --filter web dev --port ${PORT}`,
     url: `http://localhost:${PORT}/api/tickets`,
     reuseExistingServer: false,
     timeout: 180_000,
