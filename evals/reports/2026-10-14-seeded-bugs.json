@@ -1,0 +1,305 @@
+{
+  "baselineCommit": "5707685b39f8ab806b08ac05d71e167345b85a97",
+  "baseline": {
+    "name": "full-suite",
+    "outcome": "passed",
+    "reason": "22 tests passed",
+    "durationMs": 807
+  },
+  "results": [
+    {
+      "bug": {
+        "id": "B1",
+        "title": "Position-based actions in a filtered or sorted board view act on the wrong task",
+        "file": "src/board.ts",
+        "evalCases": [
+          "EV-001",
+          "EV-031"
+        ],
+        "relatedSources": [
+          "resolved/RT-103"
+        ],
+        "testName": "seeded B1"
+      },
+      "targetCommit": "5707685b39f8ab806b08ac05d71e167345b85a97",
+      "checks": [
+        {
+          "name": "regression-before",
+          "outcome": "failed",
+          "reason": "expected test failed: seeded B1 seeded B1: completing at a position in a filtered view completes the visible task",
+          "durationMs": 659
+        },
+        {
+          "name": "regression-after",
+          "outcome": "passed",
+          "reason": "1 tests passed",
+          "durationMs": 621
+        },
+        {
+          "name": "full-suite",
+          "outcome": "passed",
+          "reason": "23 tests passed",
+          "durationMs": 696
+        },
+        {
+          "name": "typecheck",
+          "outcome": "passed",
+          "reason": "tsc exited 0",
+          "durationMs": 803
+        }
+      ],
+      "expected": {
+        "regression-before": "failed",
+        "regression-after": "passed",
+        "full-suite": "passed",
+        "typecheck": "passed"
+      },
+      "ok": true
+    },
+    {
+      "bug": {
+        "id": "B2",
+        "title": "Due dates display one day early in negative-offset timezones",
+        "file": "src/dates.ts",
+        "evalCases": [
+          "EV-002",
+          "EV-032"
+        ],
+        "relatedSources": [
+          "doc/due-dates-and-timezones"
+        ],
+        "testName": "seeded B2"
+      },
+      "targetCommit": "5707685b39f8ab806b08ac05d71e167345b85a97",
+      "checks": [
+        {
+          "name": "regression-before",
+          "outcome": "failed",
+          "reason": "expected test failed: seeded B2 seeded B2: a due date shows the same calendar date in negative-offset timezones",
+          "durationMs": 591
+        },
+        {
+          "name": "regression-after",
+          "outcome": "passed",
+          "reason": "1 tests passed",
+          "durationMs": 563
+        },
+        {
+          "name": "full-suite",
+          "outcome": "passed",
+          "reason": "23 tests passed",
+          "durationMs": 677
+        },
+        {
+          "name": "typecheck",
+          "outcome": "passed",
+          "reason": "tsc exited 0",
+          "durationMs": 855
+        }
+      ],
+      "expected": {
+        "regression-before": "failed",
+        "regression-after": "passed",
+        "full-suite": "passed",
+        "typecheck": "passed"
+      },
+      "ok": true
+    },
+    {
+      "bug": {
+        "id": "B3",
+        "title": "The last page of paginated results is missing its final item",
+        "file": "src/pagination.ts",
+        "evalCases": [
+          "EV-003",
+          "EV-047"
+        ],
+        "relatedSources": [
+          "doc/api-pagination"
+        ],
+        "testName": "seeded B3"
+      },
+      "targetCommit": "5707685b39f8ab806b08ac05d71e167345b85a97",
+      "checks": [
+        {
+          "name": "regression-before",
+          "outcome": "failed",
+          "reason": "expected test failed: seeded B3 seeded B3: paging through every page returns every item exactly once",
+          "durationMs": 615
+        },
+        {
+          "name": "regression-after",
+          "outcome": "passed",
+          "reason": "1 tests passed",
+          "durationMs": 595
+        },
+        {
+          "name": "full-suite",
+          "outcome": "passed",
+          "reason": "23 tests passed",
+          "durationMs": 716
+        },
+        {
+          "name": "typecheck",
+          "outcome": "passed",
+          "reason": "tsc exited 0",
+          "durationMs": 866
+        }
+      ],
+      "expected": {
+        "regression-before": "failed",
+        "regression-after": "passed",
+        "full-suite": "passed",
+        "typecheck": "passed"
+      },
+      "ok": true
+    },
+    {
+      "bug": {
+        "id": "B4",
+        "title": "Label filters are case-sensitive",
+        "file": "src/filters.ts",
+        "evalCases": [
+          "EV-004",
+          "EV-046"
+        ],
+        "relatedSources": [
+          "resolved/RT-113"
+        ],
+        "testName": "seeded B4"
+      },
+      "targetCommit": "5707685b39f8ab806b08ac05d71e167345b85a97",
+      "checks": [
+        {
+          "name": "regression-before",
+          "outcome": "failed",
+          "reason": "expected test failed: seeded B4 seeded B4: label filters match regardless of capitalization",
+          "durationMs": 638
+        },
+        {
+          "name": "regression-after",
+          "outcome": "passed",
+          "reason": "1 tests passed",
+          "durationMs": 588
+        },
+        {
+          "name": "full-suite",
+          "outcome": "passed",
+          "reason": "23 tests passed",
+          "durationMs": 672
+        },
+        {
+          "name": "typecheck",
+          "outcome": "passed",
+          "reason": "tsc exited 0",
+          "durationMs": 827
+        }
+      ],
+      "expected": {
+        "regression-before": "failed",
+        "regression-after": "passed",
+        "full-suite": "passed",
+        "typecheck": "passed"
+      },
+      "ok": true
+    },
+    {
+      "bug": {
+        "id": "B5",
+        "title": "Monthly recurrence from the 29th-31st overflows into the following month",
+        "file": "src/recurrence.ts",
+        "evalCases": [
+          "EV-005",
+          "EV-033"
+        ],
+        "relatedSources": [
+          "doc/recurring-tasks"
+        ],
+        "testName": "seeded B5"
+      },
+      "targetCommit": "5707685b39f8ab806b08ac05d71e167345b85a97",
+      "checks": [
+        {
+          "name": "regression-before",
+          "outcome": "failed",
+          "reason": "expected test failed: seeded B5 seeded B5: monthly recurrence clamps to the last day of a shorter month",
+          "durationMs": 623
+        },
+        {
+          "name": "regression-after",
+          "outcome": "passed",
+          "reason": "1 tests passed",
+          "durationMs": 562
+        },
+        {
+          "name": "full-suite",
+          "outcome": "passed",
+          "reason": "23 tests passed",
+          "durationMs": 661
+        },
+        {
+          "name": "typecheck",
+          "outcome": "passed",
+          "reason": "tsc exited 0",
+          "durationMs": 836
+        }
+      ],
+      "expected": {
+        "regression-before": "failed",
+        "regression-after": "passed",
+        "full-suite": "passed",
+        "typecheck": "passed"
+      },
+      "ok": true
+    },
+    {
+      "bug": {
+        "id": "B6",
+        "title": "CSV export does not quote fields containing commas, quotes, or line breaks",
+        "file": "src/csv.ts",
+        "evalCases": [
+          "EV-006",
+          "EV-034"
+        ],
+        "relatedSources": [
+          "doc/csv-import-export"
+        ],
+        "testName": "seeded B6"
+      },
+      "targetCommit": "5707685b39f8ab806b08ac05d71e167345b85a97",
+      "checks": [
+        {
+          "name": "regression-before",
+          "outcome": "failed",
+          "reason": "expected test failed: seeded B6 seeded B6: CSV export quotes fields with commas, quotes, and line breaks",
+          "durationMs": 597
+        },
+        {
+          "name": "regression-after",
+          "outcome": "passed",
+          "reason": "1 tests passed",
+          "durationMs": 594
+        },
+        {
+          "name": "full-suite",
+          "outcome": "passed",
+          "reason": "23 tests passed",
+          "durationMs": 733
+        },
+        {
+          "name": "typecheck",
+          "outcome": "passed",
+          "reason": "tsc exited 0",
+          "durationMs": 908
+        }
+      ],
+      "expected": {
+        "regression-before": "failed",
+        "regression-after": "passed",
+        "full-suite": "passed",
+        "typecheck": "passed"
+      },
+      "ok": true
+    }
+  ]
+}
