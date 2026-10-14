@@ -2,7 +2,7 @@
 
 Turns a support ticket into an evidence-backed investigation and, for suitable bugs, a tested **draft** pull request that a developer reviews. PatchDesk never merges.
 
-Status: milestone 4 of 7 (tickets, retrieval, triage with a labeled fixture adapter, a read-only MCP server, and the `resolve-ticket` skill and subagents; the Claude triage adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
+Status: milestone 5 of 7 (tickets, retrieval, triage with a labeled fixture adapter, a read-only MCP server, the `resolve-ticket` skill and subagents, and a demo target repository with six verified seeded bugs; the Claude triage adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
 
 ## Local setup
 
@@ -36,6 +36,10 @@ pnpm evals --split heldout --confirm-heldout     # only after dev tuning is froz
 ```
 
 Reports are saved in `evals/reports/`. The dataset (48 synthetic cases) is in `evals/datasets/`.
+
+## Demo target
+
+`patchdesk-demo-target` is a separate repository. Set `PATCHDESK_TARGET_REPO_PATH` to your checkout, then run `pnpm seeded-bugs:verify` to confirm every seeded bug reproduces and its reference fix passes. The answer key is in [`evals/seeded-bugs/`](evals/seeded-bugs/README.md).
 
 ## Checks
 

@@ -150,3 +150,36 @@ One entry per milestone: what was delegated to the coding agent, what was writte
 
 - Add the `yaml` package as a dev dependency so a test can parse every `.claude/**` frontmatter block. That needs owner approval (new dependency).
 - When the worker exists, give it its own token, distinct from the developer's MCP token, so the two can be revoked separately.
+
+---
+
+## 2026-10-14 — M5: Demo target
+
+**Delegated to Claude Code:** the separate `patchdesk-demo-target` repository (Taskboard: store, board views, filters, dates, recurrence, CSV, pagination, a `node:http` API, 22 tests, README spec, CLAUDE.md, CI workflow), six seeded bugs, and on the PatchDesk side the answer key (`evals/seeded-bugs/`: manifest, reproduction tests, reference fix patches, verifier) plus a no-hardcoded-path test.
+
+**Written manually:** nothing.
+
+**Where it lives:** a sibling directory with its own Git history (2 commits on `main`). Its location reaches PatchDesk only through `PATCHDESK_TARGET_REPO_PATH`. It is **not on GitHub yet**: there is no `gh` CLI and no GitHub token on this machine. Creating the remote repository is an owner action (D5).
+
+**Verification (actual results):**
+
+- Target repo: `pnpm test` 22 passed, and `pnpm typecheck` exits 0, on `main`.
+- `pnpm seeded-bugs:verify`: in a fresh clone per bug, all six bugs gave regression-before `failed`, regression-after `passed`, full-suite `passed`, and typecheck `passed`. The baseline suite on untouched `main` was `passed` (22 tests). Report: `evals/reports/2026-10-14-seeded-bugs.md`. Each check came from `run-check.ts` with `--expect-test`, so "failed" means the named regression test ran and its assertion failed, not that the file failed to load.
+- PatchDesk: lint, typecheck, and tests pass (171 tests), including the new checks that no file contains an absolute path to the target and that the corpus contains no answer-key text.
+- **Not verified:** the target CI workflow (`.github/workflows/ci.yml`) has never run, because the repository is not on GitHub (AC-5.1).
+
+**Mistakes caught:**
+
+1. The evals package's Vitest picked up the answer-key reproduction tests, which import `../src/...` and only compile inside the target, so 6 files failed. Its config is now scoped to its own tests, and ESLint ignores `evals/seeded-bugs/repro/`.
+2. The verifier first ran `pnpm` with `shell: true` (Windows `.cmd` shim), which Node flags as unsafe (DEP0190). It now runs pnpm's own JS entry point (`npm_execpath`) through Node, with no shell.
+
+**Decisions and tradeoffs:**
+
+- The seeded bugs are ordinary, plausible mistakes (position vs. id, UTC parsing of date-only strings, an off-by-one end index, exact string match, `setUTCMonth` overflow, missing CSV quoting). Each one contradicts one sentence of the target README, so "correct" is defined by a spec the agent can read, not by the answer key.
+- The answer key (reproduction tests and fixes) stays in PatchDesk. The target README says the app has known bugs but not where.
+- B1 has two symptoms (complete and assign) with one root cause; B1 eval tickets cover both.
+- Known gap: the corpus doc `doc/recurring-tasks` describes anchor-preserving monthly recurrence (Jan 31 → Feb 28 → Mar 31), while the target README and the B5 fix only clamp. This is documented in the answer key. Changing the corpus would invalidate the M3 baseline, so it was left as is.
+
+**Follow-ups:**
+
+- Owner: create `patchdesk-demo-target` on GitHub and push it, so its CI runs (closes AC-5.1). M6 also needs it for draft PRs.

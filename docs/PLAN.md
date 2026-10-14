@@ -80,7 +80,7 @@ Each milestone ends with: the checks passing, an `ENGINEERING_LOG.md` entry, and
    - Tests: transition matrix, schema validation, route handlers against a test database, Playwright create-and-reload.
 3. **M3 Real triage and retrieval.** ✅ (2026-10-14; the real Claude call is blocked on credentials): Claude triage adapter, ingestion + chunking, the two retrievers, eval dataset, baseline dev report.
 4. **M4 MCP and skill.** ✅ (2026-10-14; subagent invocations wait for the target repo): MCP server, real Claude Code trace, the `resolve-ticket` skill, the two subagents, `ARCHITECTURE.md`.
-5. **M5 Demo target:** separate repo, seeded bugs, reproduction commands.
+5. **M5 Demo target.** ✅ (2026-10-14; local only, not on GitHub yet): separate repo, seeded bugs, reproduction commands.
 6. **M6 Agent pipeline:** approvals, job processing, sandboxed runner, verification parser, reviewer, draft PR.
 7. **M7 Hardening:** held-out evals, comparisons, CI, deployment docs.
 

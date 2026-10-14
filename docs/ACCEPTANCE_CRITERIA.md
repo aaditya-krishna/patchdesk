@@ -58,12 +58,12 @@ Every milestone also requires: `pnpm lint && pnpm typecheck && pnpm test` pass; 
 
 ## M5 — Demo target
 
-| ID     | Criterion                                                                                                                             | Verification                                                | Status  |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ------- |
-| AC-5.1 | A separate `patchdesk-demo-target` repository contains a small task-management app with a passing baseline test suite                 | CI run on the target repo                                   | planned |
-| AC-5.2 | It contains 5–8 seeded bugs, each documented with reproduction steps and expected vs. actual behavior, none covered by existing tests | Each bug reproduced by a documented command, results logged | planned |
-| AC-5.3 | Reference fixes and answer keys live outside the target repository (in PatchDesk `evals/`), so the agent cannot read them             | Repo inspection + leakage check                             | planned |
-| AC-5.4 | The target's location is configured through an environment variable; no hardcoded path anywhere in PatchDesk                          | Grep check in CI                                            | planned |
+| ID     | Criterion                                                                                                                             | Verification                                                | Status                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| AC-5.1 | A separate `patchdesk-demo-target` repository contains a small task-management app with a passing baseline test suite                 | CI run on the target repo                                   | in_progress: local suite passes (22 tests); CI workflow added but never run, repo not on GitHub yet |
+| AC-5.2 | It contains 5–8 seeded bugs, each documented with reproduction steps and expected vs. actual behavior, none covered by existing tests | Each bug reproduced by a documented command, results logged | met (2026-10-14): 6 bugs, see evals/reports/2026-10-14-seeded-bugs.md                               |
+| AC-5.3 | Reference fixes and answer keys live outside the target repository (in PatchDesk `evals/`), so the agent cannot read them             | Repo inspection + leakage check                             | met (2026-10-14)                                                                                    |
+| AC-5.4 | The target's location is configured through an environment variable; no hardcoded path anywhere in PatchDesk                          | Grep check in CI                                            | met (2026-10-14): no-hardcoded-target.test.ts                                                       |
 
 ## M6 — Agent pipeline
 
