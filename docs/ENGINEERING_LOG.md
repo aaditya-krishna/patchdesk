@@ -113,3 +113,40 @@ One entry per milestone: what was delegated to the coding agent, what was writte
 - **Store the triage context on the ticket** (retrieved source IDs, retriever, prompt version, token usage). This needs new columns on the existing `Ticket` table, so per CLAUDE.md §18 it needs owner approval. Today only the cited IDs persist, plus a log line.
 - **Both retrievers return results for every no-match case.** A score threshold (or letting the model ignore weak evidence) needs a real Claude run to evaluate.
 - The fixture scored 36.7%, which shows its keyword rules are weak (8 of 11 bugs became `unclear`). This is not worth tuning, since it is only a stand-in.
+
+---
+
+## 2026-10-14 — M4: MCP server and skill
+
+**Delegated to Claude Code:** the MCP server (`mcp-server/`), the read-only service-token identity, `GET /api/resolved-tickets`, the kind filter in retrieval SQL, `.mcp.json`, the `resolve-ticket` skill and its `run-check.ts` script, both subagents, `HandoffSchema`, `docs/MCP_SETUP.md`, the skills section of `docs/ARCHITECTURE.md`, and all tests.
+
+**Written manually:** nothing.
+
+**Security boundary added (flag for owner review):** a bearer-token path in `getActor()`. `PATCHDESK_MCP_TOKEN` maps to a fixed `mcp-service` actor with the **viewer** role. Any request that presents a bearer token resolves only to that identity (a wrong token gives 401, never fixture or session access). The comparison is constant-time, and the token must be at least 32 characters. CLAUDE.md §7 and §12 call for MCP access "via authenticated API", and this is the narrowest form of it. Because it is still a new auth path, it is flagged here rather than assumed approved.
+
+**Verification (actual results):**
+
+- `pnpm lint`, `pnpm typecheck` (5 packages), `pnpm test`: 169 passed (shared 7, evals 9, mcp-server 9, web 144 across 13 files). `pnpm e2e`: 2 passed.
+- MCP tool tests use the SDK's in-memory transport with a labeled mock API: exactly three tools, all `readOnlyHint`; argument validation runs before any API call; `limit` is capped at 10; `get_run_results` honestly reports that runs do not exist.
+- `run-check.ts`: 13 tests, including real subprocesses. Exit 0 with no report gives `not_run`; a missing command gives `not_run`; a stale report from an earlier run is deleted first and never reused.
+- Live dev server with the token: `GET /api/resolved-tickets` 200; wrong token 401; `POST /api/tickets` with the service token 403.
+- **Real Claude Code session** (`claude -p`, Claude Code 2.1.287, model `claude-opus-5-5`, built-in tools disabled): called `get_ticket` and then `search_resolved_tickets`, and answered only from tool output. 3 turns, 13.1 s, $0.139. A redacted trace is in `docs/MCP_SETUP.md`; the token does not appear in the raw trace (checked with grep).
+- A second session ($0.089) confirmed Claude Code loads `resolve-ticket`, `bug-investigator`, and `patch-reviewer`, with the `patchdesk` server connected.
+- **Not yet done:** a recorded invocation of each subagent and an end-to-end skill run. Both need the target repository (M5).
+
+**Mistakes caught:**
+
+1. **Invalid YAML in the skill frontmatter.** `when_to_use: "a", "b"` is not valid YAML. Per the Claude Code docs, a skill whose frontmatter fails to parse still loads, but with no fields set, so the description and `allowed-tools` would have been silently dropped. The load check passed anyway, because the name falls back to the directory name. Caught by rereading the file after the load check. The value is now a single quoted string, and all three frontmatter blocks were parsed with js-yaml: they parse, and the skill description has 307 characters. No committed test parses YAML yet (see follow-ups).
+2. Lint failed on `run-check.ts`: it was outside every tsconfig project. It is now included by the root `tsconfig.json`.
+
+**Decisions and tradeoffs:**
+
+- `.mcp.json` runs `node <repo>/node_modules/tsx/dist/cli.mjs`, not `pnpm`/`npx`, so the stdio server starts without the Windows `.cmd` shims. The server reads the token from the root `.env`, so `.mcp.json` contains no secrets.
+- `run-check.ts` is TypeScript that Node 24 runs directly (type stripping), so it needs no build step or dependencies inside the target repository. It is also imported by the PatchDesk tests.
+- Subagents use `model: inherit`. Their extra latency and cost get measured in M6/M7 before deciding whether a cheaper model is enough.
+- `get_run_results` is registered now (returning an honest "not implemented") so the tool surface does not change in M6. Changing the surface would need approval.
+
+**Follow-ups and suggestions:**
+
+- Add the `yaml` package as a dev dependency so a test can parse every `.claude/**` frontmatter block. That needs owner approval (new dependency).
+- When the worker exists, give it its own token, distinct from the developer's MCP token, so the two can be revoked separately.

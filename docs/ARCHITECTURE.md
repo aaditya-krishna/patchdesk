@@ -1,6 +1,6 @@
 # Architecture
 
-Status as of M3 (2026-10-14). Sections marked _planned_ describe design, not running code.
+Status as of M4 (2026-10-14). Sections marked _planned_ describe design, not running code.
 
 ## Components
 
@@ -16,7 +16,7 @@ Status as of M3 (2026-10-14). Sections marked _planned_ describe design, not run
 | Fixture embeddings (tests only)                       | `apps/web/lib/embeddings/fixture.ts`      | fixture                                                                    |
 | Keyword (tsvector) and semantic (pgvector) retrievers | `apps/web/lib/services/retrieval.ts`      | working                                                                    |
 | Eval runner                                           | `evals/`                                  | working                                                                    |
-| MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                 | planned (M4)                                                               |
+| MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                 | see below                                                                  |
 | Worker, sandbox, draft PRs                            | `worker/`                                 | planned (M6)                                                               |
 
 ## Triage flow
@@ -42,4 +42,15 @@ Ticket text, retrieved documents, and (later) logs are data. In the triage promp
 
 ## Skills and subagents
 
-_Planned for M4._ This section will state which of `resolve-ticket`, `bug-investigator`, and `patch-reviewer` run in the development workflow, the patch workflow, or both.
+| Piece                       | Location                             | Development workflow                                                                   | Patch workflow                                                        | Status                                                                                  |
+| --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| PatchDesk MCP server        | `mcp-server/`, `.mcp.json`           | Yes: a developer's Claude Code session can read tickets and resolved history           | Yes: the worker's Claude Code run uses the same read-only tools       | working (real session traced in `docs/MCP_SETUP.md`)                                    |
+| `resolve-ticket` skill      | `.claude/skills/resolve-ticket/`     | Yes: a developer can run `/resolve-ticket <id>` in a checkout of the target repository | Yes: the worker invokes it non-interactively for an approved run (M6) | loads in Claude Code (verified); not yet run end to end (no target repository until M5) |
+| `bug-investigator` subagent | `.claude/agents/bug-investigator.md` | Yes, through the skill or on request                                                   | Yes, through the skill (step 1)                                       | loads (verified); no recorded invocation yet                                            |
+| `patch-reviewer` subagent   | `.claude/agents/patch-reviewer.md`   | Optional, for reviewing a developer's own patch                                        | Required, through the skill (step 7)                                  | loads (verified); no recorded invocation yet                                            |
+
+Both subagents are read-only by configuration (`tools` allowlists with no Write, Edit, or Bash; `disallowedTools` repeats that). The skill's only pre-approved command is its own check script.
+
+The skill's repeatable step (running a check and classifying it as `passed`, `failed`, or `not_run` from a parsed JSON report) lives in `scripts/run-check.ts` and has unit and subprocess tests in `apps/web/tests/unit/skill-run-check.test.ts`. The handoff format the skill writes is `HandoffSchema` in `packages/shared/src/handoff.ts`. The worker will validate it in M6 and re-check the referenced check files rather than trusting the claimed outcome.
+
+The added latency and cost of each subagent will be measured in M6 and M7, on the same seeded bugs with and without the subagent.

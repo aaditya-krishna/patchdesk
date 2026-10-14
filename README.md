@@ -2,7 +2,7 @@
 
 Turns a support ticket into an evidence-backed investigation and, for suitable bugs, a tested **draft** pull request that a developer reviews. PatchDesk never merges.
 
-Status: milestone 3 of 7 (tickets, retrieval over a synthetic knowledge corpus, and triage with a labeled fixture adapter; the Claude adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
+Status: milestone 4 of 7 (tickets, retrieval, triage with a labeled fixture adapter, a read-only MCP server, and the `resolve-ticket` skill and subagents; the Claude triage adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
 
 ## Local setup
 
@@ -22,6 +22,10 @@ pnpm dev                        # http://localhost:3000 (loads the root .env)
 **GitHub sign-in** needs `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, and your login in `PATCHDESK_DEVELOPER_LOGINS`. It has not been verified yet (no OAuth app configured).
 
 **Claude triage:** set `ANTHROPIC_API_KEY` and `PATCHDESK_TRIAGE_ADAPTER=claude`. Ticket text is then sent to Anthropic; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## MCP server
+
+Claude Code picks up the read-only PatchDesk MCP server from `.mcp.json`. It needs `PATCHDESK_MCP_TOKEN` in `.env` and a running `pnpm dev`. See [`docs/MCP_SETUP.md`](docs/MCP_SETUP.md).
 
 ## Evals
 
