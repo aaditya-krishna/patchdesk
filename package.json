@@ -16,7 +16,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:seed": "tsx --conditions=react-server prisma/seed.ts"
+    "db:seed": "tsx --conditions=react-server prisma/seed.ts",
+    "knowledge:ingest": "tsx --conditions=react-server apps/web/scripts/ingest-knowledge.ts",
+    "evals": "tsx --conditions=react-server evals/run_evals.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

@@ -1,0 +1,913 @@
+{
+  "config": {
+    "split": "dev",
+    "label": "claude-attempt",
+    "datasetFile": "evals/datasets/dev.jsonl",
+    "retrievers": ["keyword"],
+    "k": 5,
+    "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+    "embeddingDimensions": 384,
+    "corpusDocuments": 27,
+    "triage": {
+      "adapter": "claude",
+      "model": "claude-opus-5-5",
+      "promptVersion": "triage-v1",
+      "effort": "medium",
+      "context": "assembled",
+      "evidenceRetriever": "pgvector cosine, Xenova/all-MiniLM-L6-v2 (384d)",
+      "evidenceLimit": 5
+    }
+  },
+  "summary": {
+    "runId": "c20236d6-ab60-4ed3-944e-994af9825f08",
+    "retrieval": [
+      {
+        "retriever": "keyword",
+        "description": "postgres-fts english, OR-ed lexemes, ts_rank_cd",
+        "labeledCases": 24,
+        "recallAt5": 1,
+        "hitAt5": 1,
+        "mrr": 0.8819444444444443,
+        "noMatchCases": 6,
+        "noMatchReturnedAnything": 6,
+        "noMatchMeanTopScore": 0.5333333400388559,
+        "labeledMeanTopScore": 0.9708333586653074
+      }
+    ],
+    "triage": {
+      "notRun": true,
+      "reason": "Could not resolve authentication method. Expected one of apiKey, authToken, credentials, config, or profile to be set. Or for one of the \"X-Api-Key\" or \"Authorization\" headers to be explicitly omitted"
+    }
+  },
+  "retrieval": [
+    [
+      {
+        "caseId": "EV-001",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.2000000476837158
+      },
+      {
+        "caseId": "EV-002",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.3333333333333333,
+        "topScore": 1.100000023841858
+      },
+      {
+        "caseId": "EV-003",
+        "retrieved": [
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 1.3000000715255737
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.3000000715255737
+      },
+      {
+        "caseId": "EV-004",
+        "retrieved": [
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-113",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.800000011920929
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.2000000476837158
+      },
+      {
+        "caseId": "EV-005",
+        "retrieved": [
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 1.7000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.7000000476837158
+      },
+      {
+        "caseId": "EV-006",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.9000000357627869
+      },
+      {
+        "caseId": "EV-007",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 1.399999976158142
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.399999976158142
+      },
+      {
+        "caseId": "EV-008",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/search",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.5,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-009",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 1.3000000715255737
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.3000000715255737
+      },
+      {
+        "caseId": "EV-010",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.100000023841858
+      },
+      {
+        "caseId": "EV-011",
+        "retrieved": [
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.2000000476837158
+      },
+      {
+        "caseId": "EV-012",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.5
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-013",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.20000000298023224
+      },
+      {
+        "caseId": "EV-014",
+        "retrieved": [
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 1.3000000715255737
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.3000000715255737
+      },
+      {
+        "caseId": "EV-015",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1
+      },
+      {
+        "caseId": "EV-016",
+        "retrieved": [
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.5
+      },
+      {
+        "caseId": "EV-017",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.3333333333333333,
+        "topScore": 0.9000000357627869
+      },
+      {
+        "caseId": "EV-018",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.10000000149011612
+      },
+      {
+        "caseId": "EV-019",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-020",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.5,
+        "topScore": 0.4000000059604645
+      },
+      {
+        "caseId": "EV-021",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-022",
+        "retrieved": [
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-023",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.100000023841858
+      },
+      {
+        "caseId": "EV-024",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.30000001192092896
+      },
+      {
+        "caseId": "EV-025",
+        "retrieved": [
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.699999988079071
+      },
+      {
+        "caseId": "EV-026",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.5,
+        "topScore": 1
+      },
+      {
+        "caseId": "EV-027",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.30000001192092896
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.4000000059604645
+      },
+      {
+        "caseId": "EV-028",
+        "retrieved": [
+          {
+            "sourceId": "doc/accounts-and-sessions",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-109",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.9000000357627869
+      },
+      {
+        "caseId": "EV-029",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.5
+      },
+      {
+        "caseId": "EV-030",
+        "retrieved": [
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-112",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-114",
+            "score": 0.30000001192092896
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.800000011920929
+      }
+    ]
+  ],
+  "triage": []
+}

@@ -1,0 +1,2956 @@
+{
+  "config": {
+    "split": "dev",
+    "label": "baseline-fixture",
+    "datasetFile": "evals/datasets/dev.jsonl",
+    "retrievers": ["keyword", "semantic"],
+    "k": 5,
+    "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+    "embeddingDimensions": 384,
+    "corpusDocuments": 27,
+    "triage": {
+      "adapter": "fixture",
+      "model": "fixture-rules-v1",
+      "promptVersion": null,
+      "effort": null,
+      "context": "assembled",
+      "evidenceRetriever": "pgvector cosine, Xenova/all-MiniLM-L6-v2 (384d)",
+      "evidenceLimit": 5
+    }
+  },
+  "summary": {
+    "runId": "f12e04d2-5ca8-4b13-babd-f137cb3f6246",
+    "retrieval": [
+      {
+        "retriever": "keyword",
+        "description": "postgres-fts english, OR-ed lexemes, ts_rank_cd",
+        "labeledCases": 24,
+        "recallAt5": 1,
+        "hitAt5": 1,
+        "mrr": 0.8819444444444443,
+        "noMatchCases": 6,
+        "noMatchReturnedAnything": 6,
+        "noMatchMeanTopScore": 0.5333333400388559,
+        "labeledMeanTopScore": 0.9708333586653074
+      },
+      {
+        "retriever": "semantic",
+        "description": "pgvector cosine, Xenova/all-MiniLM-L6-v2 (384d)",
+        "labeledCases": 24,
+        "recallAt5": 0.9722222222222222,
+        "hitAt5": 1,
+        "mrr": 0.9722222222222222,
+        "noMatchCases": 6,
+        "noMatchReturnedAnything": 6,
+        "noMatchMeanTopScore": 0.3040336800123232,
+        "labeledMeanTopScore": 0.6478195106793685
+      }
+    ],
+    "triage": {
+      "cases": 30,
+      "accuracy": 0.36666666666666664,
+      "failures": 0,
+      "perCategoryAccuracy": {
+        "bug": 0.2727272727272727,
+        "duplicate": 0,
+        "feature_request": 0.6,
+        "question": 1,
+        "unclear": 0.25
+      },
+      "confusion": {
+        "bug": {
+          "bug": 3,
+          "unclear": 8
+        },
+        "duplicate": {
+          "unclear": 5,
+          "bug": 1
+        },
+        "feature_request": {
+          "unclear": 1,
+          "feature_request": 3,
+          "bug": 1
+        },
+        "question": {
+          "question": 4
+        },
+        "unclear": {
+          "bug": 3,
+          "unclear": 1
+        }
+      },
+      "clarificationRateUnderspecified": 1,
+      "clarificationRateWellSpecified": 0.72,
+      "insufficientEvidenceRate": 1,
+      "citedAnyEvidenceRate": 0,
+      "latencyMsP50": 0,
+      "latencyMsP95": 1,
+      "usage": null,
+      "estimatedCostUsd": 0
+    }
+  },
+  "retrieval": [
+    [
+      {
+        "caseId": "EV-001",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.2000000476837158
+      },
+      {
+        "caseId": "EV-002",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.3333333333333333,
+        "topScore": 1.100000023841858
+      },
+      {
+        "caseId": "EV-003",
+        "retrieved": [
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 1.3000000715255737
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.3000000715255737
+      },
+      {
+        "caseId": "EV-004",
+        "retrieved": [
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-113",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.800000011920929
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.2000000476837158
+      },
+      {
+        "caseId": "EV-005",
+        "retrieved": [
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 1.7000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.7000000476837158
+      },
+      {
+        "caseId": "EV-006",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.9000000357627869
+      },
+      {
+        "caseId": "EV-007",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 1.399999976158142
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.399999976158142
+      },
+      {
+        "caseId": "EV-008",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/search",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.5,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-009",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 1.3000000715255737
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.3000000715255737
+      },
+      {
+        "caseId": "EV-010",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.100000023841858
+      },
+      {
+        "caseId": "EV-011",
+        "retrieved": [
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 1.2000000476837158
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.699999988079071
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.2000000476837158
+      },
+      {
+        "caseId": "EV-012",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.5
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-013",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.20000000298023224
+      },
+      {
+        "caseId": "EV-014",
+        "retrieved": [
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 1.3000000715255737
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.3000000715255737
+      },
+      {
+        "caseId": "EV-015",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1
+      },
+      {
+        "caseId": "EV-016",
+        "retrieved": [
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.5
+      },
+      {
+        "caseId": "EV-017",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.3333333333333333,
+        "topScore": 0.9000000357627869
+      },
+      {
+        "caseId": "EV-018",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.10000000149011612
+      },
+      {
+        "caseId": "EV-019",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-020",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.5,
+        "topScore": 0.4000000059604645
+      },
+      {
+        "caseId": "EV-021",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.4000000059604645
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-022",
+        "retrieved": [
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.800000011920929
+      },
+      {
+        "caseId": "EV-023",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 1.100000023841858
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 1
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.6000000238418579
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 1.100000023841858
+      },
+      {
+        "caseId": "EV-024",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.10000000149011612
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.10000000149011612
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.30000001192092896
+      },
+      {
+        "caseId": "EV-025",
+        "retrieved": [
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.30000001192092896
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.699999988079071
+      },
+      {
+        "caseId": "EV-026",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 1
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.6000000238418579
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.5
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.5
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.5,
+        "topScore": 1
+      },
+      {
+        "caseId": "EV-027",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.30000001192092896
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.4000000059604645
+      },
+      {
+        "caseId": "EV-028",
+        "retrieved": [
+          {
+            "sourceId": "doc/accounts-and-sessions",
+            "score": 0.9000000357627869
+          },
+          {
+            "sourceId": "resolved/RT-109",
+            "score": 0.699999988079071
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.9000000357627869
+      },
+      {
+        "caseId": "EV-029",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.5
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.20000000298023224
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.20000000298023224
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.5
+      },
+      {
+        "caseId": "EV-030",
+        "retrieved": [
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "resolved/RT-112",
+            "score": 0.800000011920929
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.4000000059604645
+          },
+          {
+            "sourceId": "resolved/RT-114",
+            "score": 0.30000001192092896
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.800000011920929
+      }
+    ],
+    [
+      {
+        "caseId": "EV-001",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.43294174369653116
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.431858838290353
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.41999733090289637
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.4011810486124092
+          },
+          {
+            "sourceId": "resolved/RT-113",
+            "score": 0.38485984847373433
+          }
+        ],
+        "recall": 0.3333333333333333,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.43294174369653116
+      },
+      {
+        "caseId": "EV-002",
+        "retrieved": [
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.7156702963716436
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.5500667318801243
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.5141117742824275
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.5135481357574463
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.4903807021095181
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.7156702963716436
+      },
+      {
+        "caseId": "EV-003",
+        "retrieved": [
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.7357181119078744
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.7083292429643733
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.472687518583617
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.4510110020637801
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.4324171124250563
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.7357181119078744
+      },
+      {
+        "caseId": "EV-004",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-113",
+            "score": 0.622460693726414
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.6042015080692181
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.46389383077621793
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.4240124821662933
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.41966930510585354
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.622460693726414
+      },
+      {
+        "caseId": "EV-005",
+        "retrieved": [
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.6718133874384433
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.6149293550807127
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.5708091429117272
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.5420537540848587
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.5419050728139324
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.6718133874384433
+      },
+      {
+        "caseId": "EV-006",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.5845646308170378
+          },
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.5274132988167269
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.321455163608787
+          },
+          {
+            "sourceId": "resolved/RT-113",
+            "score": 0.3011693767986813
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.25647698072560576
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.5845646308170378
+      },
+      {
+        "caseId": "EV-007",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.8070601454901579
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.7368985571325803
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.611203266525697
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.40144218189213776
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.394373095370949
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.8070601454901579
+      },
+      {
+        "caseId": "EV-008",
+        "retrieved": [
+          {
+            "sourceId": "doc/search",
+            "score": 0.7711388978776373
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.7085031444726513
+          },
+          {
+            "sourceId": "resolved/RT-113",
+            "score": 0.41843836950114155
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.3231071444622129
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.31700382581364606
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.7711388978776373
+      },
+      {
+        "caseId": "EV-009",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.7749461032402043
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.6118932682116732
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.3718809000218224
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.35601663792282223
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.302441844416915
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.7749461032402043
+      },
+      {
+        "caseId": "EV-010",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.7682649631342328
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.5133148721864905
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.46167034367676774
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.43868197317963786
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.43051284965796244
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.7682649631342328
+      },
+      {
+        "caseId": "EV-011",
+        "retrieved": [
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.7297688835446147
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.5598158502688507
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.5178526219506056
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.5109231498058344
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.49499666661004316
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.7297688835446147
+      },
+      {
+        "caseId": "EV-012",
+        "retrieved": [
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.3791119374432683
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.37419161219797115
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.36068084346994644
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.3058825682191808
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.2810070832342283
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.3791119374432683
+      },
+      {
+        "caseId": "EV-013",
+        "retrieved": [
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.14543839286289462
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.14534411319354312
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.1303494650333803
+          },
+          {
+            "sourceId": "resolved/RT-109",
+            "score": 0.12463943664557586
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.12411536276340485
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.14543839286289462
+      },
+      {
+        "caseId": "EV-014",
+        "retrieved": [
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.8347602237832928
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.4154004610416866
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.415134425421231
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.3700991350353444
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.357141739555942
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.8347602237832928
+      },
+      {
+        "caseId": "EV-015",
+        "retrieved": [
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.6375420611464684
+          },
+          {
+            "sourceId": "doc/search",
+            "score": 0.49787509340052294
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.4322025275834056
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.4211944890734616
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.3542332475463674
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.6375420611464684
+      },
+      {
+        "caseId": "EV-016",
+        "retrieved": [
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.4155868787273054
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.3918861593725217
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.2515251045912896
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.2082373623989474
+          },
+          {
+            "sourceId": "resolved/RT-112",
+            "score": 0.19215023517609187
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.4155868787273054
+      },
+      {
+        "caseId": "EV-017",
+        "retrieved": [
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.6937098296371181
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.47722331975906984
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.4549771222458554
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.4547790153390481
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.4414039482359833
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.6937098296371181
+      },
+      {
+        "caseId": "EV-018",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.30700093978626675
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.2688533779048845
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.2686327259917811
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.2632556965185121
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.24986931684748726
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.30700093978626675
+      },
+      {
+        "caseId": "EV-019",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.3603103528927176
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.35071444511414573
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.3469457602001864
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.3410330197732401
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.3286989024935476
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.3603103528927176
+      },
+      {
+        "caseId": "EV-020",
+        "retrieved": [
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.45591742063064844
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.41721441591852315
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.3932482258681824
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.3690753689133215
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.36674648224596607
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.45591742063064844
+      },
+      {
+        "caseId": "EV-021",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.2742766334313138
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.26394246313726977
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.23737866574700794
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.22185131571905237
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.21896548014262307
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.2742766334313138
+      },
+      {
+        "caseId": "EV-022",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.41549361717551436
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.389521456389341
+          },
+          {
+            "sourceId": "resolved/RT-103",
+            "score": 0.3268612749559474
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.3002266973324659
+          },
+          {
+            "sourceId": "resolved/RT-112",
+            "score": 0.25199596619535014
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.41549361717551436
+      },
+      {
+        "caseId": "EV-023",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.8519763438716471
+          },
+          {
+            "sourceId": "doc/filters-and-views",
+            "score": 0.7015885657739628
+          },
+          {
+            "sourceId": "resolved/RT-102",
+            "score": 0.5796319358334333
+          },
+          {
+            "sourceId": "doc/due-dates-and-timezones",
+            "score": 0.5660371420516284
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.4625372201293072
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.8519763438716471
+      },
+      {
+        "caseId": "EV-024",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-104",
+            "score": 0.4614458129707688
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.4441912969179942
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.43752462230989697
+          },
+          {
+            "sourceId": "resolved/RT-105",
+            "score": 0.15009838789994845
+          },
+          {
+            "sourceId": "resolved/RT-113",
+            "score": 0.13688463097238324
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 0.3333333333333333,
+        "topScore": 0.4614458129707688
+      },
+      {
+        "caseId": "EV-025",
+        "retrieved": [
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.6909943038817837
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.37924768081280036
+          },
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.36898221147272714
+          },
+          {
+            "sourceId": "doc/bulk-actions",
+            "score": 0.36247002519220883
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.3223111109786634
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.6909943038817837
+      },
+      {
+        "caseId": "EV-026",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.7291298564490706
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.5574550794796731
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.4881852602406639
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.45952004194259977
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.42888172600218566
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.7291298564490706
+      },
+      {
+        "caseId": "EV-027",
+        "retrieved": [
+          {
+            "sourceId": "doc/csv-import-export",
+            "score": 0.3887451688962571
+          },
+          {
+            "sourceId": "resolved/RT-111",
+            "score": 0.38656166872016307
+          },
+          {
+            "sourceId": "doc/sharing-and-roles",
+            "score": 0.3540742658243953
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.23449897252039043
+          },
+          {
+            "sourceId": "doc/tasks-and-statuses",
+            "score": 0.23079911446597778
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.3887451688962571
+      },
+      {
+        "caseId": "EV-028",
+        "retrieved": [
+          {
+            "sourceId": "doc/accounts-and-sessions",
+            "score": 0.659262974174382
+          },
+          {
+            "sourceId": "resolved/RT-109",
+            "score": 0.6035457849502736
+          },
+          {
+            "sourceId": "resolved/RT-101",
+            "score": 0.3626640059151711
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.33450160437841703
+          },
+          {
+            "sourceId": "doc/recurring-tasks",
+            "score": 0.2719213580850839
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.659262974174382
+      },
+      {
+        "caseId": "EV-029",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-112",
+            "score": 0.35806382365747824
+          },
+          {
+            "sourceId": "resolved/RT-115",
+            "score": 0.3567301034927368
+          },
+          {
+            "sourceId": "resolved/RT-108",
+            "score": 0.34605039538456417
+          },
+          {
+            "sourceId": "resolved/RT-110",
+            "score": 0.3451963457348146
+          },
+          {
+            "sourceId": "resolved/RT-106",
+            "score": 0.3436591150049584
+          }
+        ],
+        "recall": null,
+        "hit": null,
+        "rr": null,
+        "topScore": 0.35806382365747824
+      },
+      {
+        "caseId": "EV-030",
+        "retrieved": [
+          {
+            "sourceId": "resolved/RT-112",
+            "score": 0.6987559077157953
+          },
+          {
+            "sourceId": "doc/notifications-and-reminders",
+            "score": 0.6935333037555219
+          },
+          {
+            "sourceId": "resolved/RT-116",
+            "score": 0.27931679261026954
+          },
+          {
+            "sourceId": "doc/api-pagination",
+            "score": 0.23564253661886114
+          },
+          {
+            "sourceId": "resolved/RT-107",
+            "score": 0.23394551394747165
+          }
+        ],
+        "recall": 1,
+        "hit": true,
+        "rr": 1,
+        "topScore": 0.6987559077157953
+      }
+    ]
+  ],
+  "triage": [
+    {
+      "caseId": "EV-001",
+      "expected": "bug",
+      "predicted": "bug",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-103",
+        "resolved/RT-110",
+        "resolved/RT-115",
+        "doc/bulk-actions",
+        "resolved/RT-113"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 2,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "medium",
+        "summary": "[fixture] Checking off a task while filtered completes the wrong one",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-002",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/due-dates-and-timezones",
+        "resolved/RT-102",
+        "resolved/RT-110",
+        "resolved/RT-101",
+        "doc/filters-and-views"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Actual behavior"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 1,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Teammate in Chicago sees my due dates a day early",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Actual behavior"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-003",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/api-pagination",
+        "resolved/RT-106",
+        "resolved/RT-115",
+        "resolved/RT-103",
+        "doc/tasks-and-statuses"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Paging through the task API drops one task",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-004",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-113",
+        "doc/filters-and-views",
+        "resolved/RT-110",
+        "resolved/RT-105",
+        "resolved/RT-107"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Actual behavior", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Label filter ignores tasks whose label has different capitalization",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Actual behavior", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-005",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/recurring-tasks",
+        "doc/due-dates-and-timezones",
+        "resolved/RT-102",
+        "resolved/RT-110",
+        "resolved/RT-108"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Monthly task due on the 31st jumps into March",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-006",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/csv-import-export",
+        "resolved/RT-104",
+        "resolved/RT-111",
+        "resolved/RT-113",
+        "doc/bulk-actions"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] CSV export shifts columns when a title contains a comma",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-007",
+      "expected": "duplicate",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-101",
+        "doc/notifications-and-reminders",
+        "doc/due-dates-and-timezones",
+        "resolved/RT-110",
+        "resolved/RT-108"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Expected behavior", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Reminder emails now come at 10 instead of 9",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Expected behavior", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-008",
+      "expected": "duplicate",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/search",
+        "resolved/RT-105",
+        "resolved/RT-113",
+        "resolved/RT-107",
+        "resolved/RT-116"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Search misses tasks with accents",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-009",
+      "expected": "duplicate",
+      "predicted": "bug",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-104",
+        "doc/csv-import-export",
+        "resolved/RT-111",
+        "doc/tasks-and-statuses",
+        "resolved/RT-105"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "medium",
+        "summary": "[fixture] Import from Excel says unknown column id",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-010",
+      "expected": "duplicate",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-115",
+        "resolved/RT-106",
+        "doc/recurring-tasks",
+        "resolved/RT-116",
+        "doc/bulk-actions"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Getting two copies of a task when I click Add quickly",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-011",
+      "expected": "feature_request",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/due-dates-and-timezones",
+        "resolved/RT-110",
+        "resolved/RT-102",
+        "doc/filters-and-views",
+        "doc/notifications-and-reminders"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Let us set a time on due dates",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-012",
+      "expected": "feature_request",
+      "predicted": "feature_request",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/recurring-tasks",
+        "doc/csv-import-export",
+        "doc/tasks-and-statuses",
+        "doc/filters-and-views",
+        "resolved/RT-115"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "feature_request",
+        "severity": "low",
+        "summary": "[fixture] Two-way sync with Jira",
+        "acceptanceCriteria": [],
+        "missingInformation": [],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-013",
+      "expected": "feature_request",
+      "predicted": "feature_request",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/due-dates-and-timezones",
+        "doc/filters-and-views",
+        "resolved/RT-108",
+        "resolved/RT-109",
+        "resolved/RT-101"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "feature_request",
+        "severity": "low",
+        "summary": "[fixture] Dark theme please",
+        "acceptanceCriteria": [],
+        "missingInformation": [],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-014",
+      "expected": "feature_request",
+      "predicted": "bug",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/bulk-actions",
+        "resolved/RT-103",
+        "doc/csv-import-export",
+        "resolved/RT-111",
+        "doc/tasks-and-statuses"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "high",
+        "summary": "[fixture] Allow bulk actions on bigger selections",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-015",
+      "expected": "question",
+      "predicted": "question",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/tasks-and-statuses",
+        "doc/search",
+        "doc/bulk-actions",
+        "resolved/RT-103",
+        "doc/recurring-tasks"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "question",
+        "severity": "low",
+        "summary": "[fixture] How do I get back a task I deleted?",
+        "acceptanceCriteria": [],
+        "missingInformation": [],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-016",
+      "expected": "question",
+      "predicted": "question",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/sharing-and-roles",
+        "resolved/RT-107",
+        "doc/filters-and-views",
+        "doc/notifications-and-reminders",
+        "resolved/RT-112"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "question",
+        "severity": "low",
+        "summary": "[fixture] What can viewers do?",
+        "acceptanceCriteria": [],
+        "missingInformation": [],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-017",
+      "expected": "question",
+      "predicted": "question",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/recurring-tasks",
+        "resolved/RT-108",
+        "resolved/RT-116",
+        "doc/bulk-actions",
+        "doc/tasks-and-statuses"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "question",
+        "severity": "low",
+        "summary": "[fixture] How to make a repeating task stop repeating",
+        "acceptanceCriteria": [],
+        "missingInformation": [],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-018",
+      "expected": "unclear",
+      "predicted": "bug",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-111",
+        "resolved/RT-110",
+        "doc/due-dates-and-timezones",
+        "resolved/RT-116",
+        "resolved/RT-106"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": true,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "medium",
+        "summary": "[fixture] Broken again",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-019",
+      "expected": "unclear",
+      "predicted": "unclear",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-103",
+        "resolved/RT-111",
+        "doc/notifications-and-reminders",
+        "doc/csv-import-export",
+        "resolved/RT-107"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": true,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] You leaked our data",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-020",
+      "expected": "unclear",
+      "predicted": "bug",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/due-dates-and-timezones",
+        "resolved/RT-108",
+        "resolved/RT-101",
+        "resolved/RT-102",
+        "resolved/RT-110"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": true,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "medium",
+        "summary": "[fixture] Dates are wrong",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-021",
+      "expected": "bug",
+      "predicted": "bug",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-115",
+        "resolved/RT-106",
+        "resolved/RT-108",
+        "doc/recurring-tasks",
+        "resolved/RT-107"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "high",
+        "summary": "[fixture] iPad app crashes when rotating",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-022",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-107",
+        "doc/sharing-and-roles",
+        "resolved/RT-103",
+        "doc/notifications-and-reminders",
+        "resolved/RT-112"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Viewer was able to delete a comment via the API",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-023",
+      "expected": "duplicate",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-110",
+        "doc/filters-and-views",
+        "resolved/RT-102",
+        "doc/due-dates-and-timezones",
+        "doc/notifications-and-reminders"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Overdue view lists things due today",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-024",
+      "expected": "bug",
+      "predicted": "bug",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-104",
+        "resolved/RT-111",
+        "doc/csv-import-export",
+        "resolved/RT-105",
+        "resolved/RT-113"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": true,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "medium",
+        "summary": "[fixture] Export not working",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-025",
+      "expected": "question",
+      "predicted": "question",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/api-pagination",
+        "resolved/RT-111",
+        "doc/csv-import-export",
+        "doc/bulk-actions",
+        "resolved/RT-106"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "question",
+        "severity": "low",
+        "summary": "[fixture] API rate limit?",
+        "acceptanceCriteria": [],
+        "missingInformation": [],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-026",
+      "expected": "duplicate",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-116",
+        "doc/tasks-and-statuses",
+        "doc/recurring-tasks",
+        "resolved/RT-108",
+        "resolved/RT-110"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Weekly summary overcounts completed tasks",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-027",
+      "expected": "feature_request",
+      "predicted": "feature_request",
+      "correct": true,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/csv-import-export",
+        "resolved/RT-111",
+        "doc/sharing-and-roles",
+        "resolved/RT-116",
+        "doc/tasks-and-statuses"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "feature_request",
+        "severity": "low",
+        "summary": "[fixture] Export a project as PDF",
+        "acceptanceCriteria": [],
+        "missingInformation": [],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-028",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "doc/accounts-and-sessions",
+        "resolved/RT-109",
+        "resolved/RT-101",
+        "resolved/RT-108",
+        "doc/recurring-tasks"
+      ],
+      "evidenceCited": [],
+      "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Signed out every few minutes",
+        "acceptanceCriteria": [],
+        "missingInformation": ["Steps to reproduce", "Actual behavior", "Version or environment"],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-029",
+      "expected": "unclear",
+      "predicted": "bug",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-112",
+        "resolved/RT-115",
+        "resolved/RT-108",
+        "resolved/RT-110",
+        "resolved/RT-106"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": true,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "bug",
+        "severity": "medium",
+        "summary": "[fixture] Urgent: escalate",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    },
+    {
+      "caseId": "EV-030",
+      "expected": "bug",
+      "predicted": "unclear",
+      "correct": false,
+      "ok": true,
+      "error": null,
+      "attempts": 1,
+      "evidenceOffered": [
+        "resolved/RT-112",
+        "doc/notifications-and-reminders",
+        "resolved/RT-116",
+        "doc/api-pagination",
+        "resolved/RT-107"
+      ],
+      "evidenceCited": [],
+      "missingInformation": [
+        "Steps to reproduce",
+        "Expected behavior",
+        "Actual behavior",
+        "Version or environment"
+      ],
+      "insufficientEvidence": true,
+      "underspecified": false,
+      "latencyMs": 0,
+      "usage": null,
+      "servedModel": "fixture-rules-v1",
+      "raw": {
+        "category": "unclear",
+        "severity": "low",
+        "summary": "[fixture] Mark all as read leaves the badge count",
+        "acceptanceCriteria": [],
+        "missingInformation": [
+          "Steps to reproduce",
+          "Expected behavior",
+          "Actual behavior",
+          "Version or environment"
+        ],
+        "evidenceSourceIds": [],
+        "insufficientEvidence": true,
+        "confidence": 0.1
+      }
+    }
+  ]
+}

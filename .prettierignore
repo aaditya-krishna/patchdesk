@@ -7,3 +7,5 @@ test-results
 apps/web/lib/db/generated
 prisma/migrations
 CLAUDE.md
+evals/reports
+.cache
