@@ -33,7 +33,7 @@ async function prepareE2eDatabase(): Promise<void> {
   const client = new Client({ connectionString: url });
   await client.connect();
   try {
-    await client.query('TRUNCATE TABLE "Ticket" CASCADE');
+    await client.query('TRUNCATE TABLE "Ticket", "KnowledgeDocument", "DocumentChunk" CASCADE');
   } finally {
     await client.end();
   }

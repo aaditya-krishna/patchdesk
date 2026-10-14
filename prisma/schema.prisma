@@ -22,17 +22,17 @@ enum TicketStatus {
 }
 
 model Ticket {
-  id          String       @id @default(uuid()) @db.Uuid
-  title       String       @db.VarChar(200)
+  id        String       @id @default(uuid()) @db.Uuid
+  title     String       @db.VarChar(200)
   /// The report as submitted. Untrusted data: never treated as instructions.
-  body        String
+  body      String
   /// Free-text reporter reference (name or customer). May be sensitive.
-  reporter    String?      @db.VarChar(200)
-  status      TicketStatus @default(new)
+  reporter  String?      @db.VarChar(200)
+  status    TicketStatus @default(new)
   /// GitHub login of the developer who created the ticket ("fixture-developer" in fixture mode).
-  createdBy   String       @db.VarChar(100)
-  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  createdBy String       @db.VarChar(100)
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3)
 
   /// Latest validated triage result (TriageResult schema in packages/shared). Never partial.
   triage        Json?
@@ -46,4 +46,98 @@ model Ticket {
 
   @@index([createdAt(sort: Desc)])
   @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// M3: knowledge corpus and retrieval
+// ---------------------------------------------------------------------------
+
+enum KnowledgeKind {
+  doc
+  resolved_ticket
+}
+
+/// A source document in the retrieval corpus (product docs and resolved tickets).
+/// Never contains eval tickets or labels (checked by the eval command).
+model KnowledgeDocument {
+  /// Stable source ID cited as evidence, e.g. "doc/filters-and-views" or "resolved/RT-103".
+  id          String          @id @db.VarChar(200)
+  kind        KnowledgeKind
+  title       String          @db.VarChar(300)
+  /// Repository-relative path of the source file.
+  sourcePath  String          @db.VarChar(500)
+  content     String
+  /// sha256 of content; unchanged documents are not re-embedded.
+  contentHash String          @db.VarChar(64)
+  /// True for authored demo content (the whole v1 corpus is synthetic).
+  synthetic   Boolean
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+  chunks      DocumentChunk[]
+}
+
+model DocumentChunk {
+  /// "<documentId>#<ordinal>"
+  id                  String                      @id @db.VarChar(250)
+  documentId          String                      @db.VarChar(200)
+  document            KnowledgeDocument           @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  ordinal             Int
+  content             String
+  /// Written and read only through parameterized raw SQL (lib/db/vectors.ts).
+  /// Dimension must equal EMBEDDING_DIMENSIONS (checked at startup).
+  embedding           Unsupported("vector(384)")?
+  embeddingModel      String?                     @db.VarChar(200)
+  embeddingDimensions Int?
+  createdAt           DateTime                    @default(now()) @db.Timestamptz(3)
+
+  @@unique([documentId, ordinal])
+  @@index([documentId])
+}
+
+// ---------------------------------------------------------------------------
+// M3: evaluation records
+// ---------------------------------------------------------------------------
+
+/// A labeled eval ticket, loaded from evals/datasets/*.jsonl. Labels live only here
+/// and in the dataset files, never in the retrieval corpus.
+model EvalCase {
+  id        String       @id @db.VarChar(50)
+  split     String       @db.VarChar(20)
+  synthetic Boolean
+  /// The full validated case (ticket text and labels).
+  data      Json
+  updatedAt DateTime     @updatedAt @db.Timestamptz(3)
+  results   EvalResult[]
+}
+
+model EvalRun {
+  id          String       @id @default(uuid()) @db.Uuid
+  split       String       @db.VarChar(20)
+  startedAt   DateTime     @default(now()) @db.Timestamptz(3)
+  finishedAt  DateTime?    @db.Timestamptz(3)
+  datasetSize Int
+  /// sha256 over the dataset file, so reports name exactly what was evaluated.
+  datasetHash String       @db.VarChar(64)
+  /// Adapters, model IDs, retriever settings, embedding model, limits.
+  config      Json
+  /// Aggregate metrics, written when the run finishes.
+  summary     Json?
+  reportPath  String?      @db.VarChar(500)
+  results     EvalResult[]
+}
+
+model EvalResult {
+  id        String   @id @default(uuid()) @db.Uuid
+  runId     String   @db.Uuid
+  run       EvalRun  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  caseId    String   @db.VarChar(50)
+  case      EvalCase @relation(fields: [caseId], references: [id])
+  /// "triage", "retrieval:keyword", or "retrieval:semantic".
+  component String   @db.VarChar(50)
+  /// Raw output as produced (stored as-is).
+  output    Json
+  metrics   Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([runId, caseId, component])
 }

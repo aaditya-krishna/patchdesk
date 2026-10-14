@@ -1,5 +1,5 @@
 /**
- * Seeds demo tickets. Idempotent: rows use fixed IDs and are created only if
+ * Seeds demo tickets and ingests the knowledge corpus. Idempotent: rows use fixed IDs and are created only if
  * missing, so running it twice leaves the same row counts.
  *
  * Run with `pnpm db:seed` (resolves the `react-server` condition so the
@@ -7,6 +7,7 @@
  */
 import "dotenv/config";
 
+import { ingestKnowledge } from "../apps/web/scripts/ingest-knowledge";
 import { disconnectDb, getDb } from "../apps/web/lib/db/client";
 import { fixtureTriageAdapter } from "../apps/web/lib/services/triage/fixture";
 import { triageTicket } from "../apps/web/lib/services/tickets";
@@ -54,6 +55,8 @@ async function main(): Promise<void> {
   }
   const count = await db.ticket.count({ where: { createdBy: "seed" } });
   console.log(`Seed complete: ${count} demo tickets (triage: fixture adapter).`);
+  const report = await ingestKnowledge();
+  console.log("Knowledge ingest:", JSON.stringify(report));
 }
 
 main()
