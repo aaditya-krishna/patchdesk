@@ -25,3 +25,11 @@ export class ConflictError extends Error {
     this.name = "ConflictError";
   }
 }
+
+/** A required integration is not configured; the request cannot be served. */
+export class UnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UnavailableError";
+  }
+}

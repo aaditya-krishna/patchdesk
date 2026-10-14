@@ -4,7 +4,12 @@ import type { ErrorCode, ErrorResponse } from "@patchdesk/shared";
 import type { z } from "zod";
 
 import { AuthError } from "../auth/actor";
-import { ConflictError, IllegalTransitionError, NotFoundError } from "../services/errors";
+import {
+  ConflictError,
+  IllegalTransitionError,
+  NotFoundError,
+  UnavailableError,
+} from "../services/errors";
 
 export class ValidationError extends Error {
   constructor(
@@ -33,6 +38,22 @@ export function jsonResponse<S extends z.ZodType>(
   status = 200,
 ): Response {
   return Response.json(schema.parse(data), { status });
+}
+
+/** Validates URL query parameters. Unknown parameters are rejected by strict schemas. */
+export function parseQuery<S extends z.ZodType>(request: Request, schema: S): z.output<S> {
+  const params = Object.fromEntries(new URL(request.url).searchParams.entries());
+  const parsed = schema.safeParse(params);
+  if (!parsed.success) {
+    throw new ValidationError(
+      "Query parameters failed validation",
+      parsed.error.issues.map((issue) => ({
+        path: issue.path.join(".") || "(root)",
+        message: issue.message,
+      })),
+    );
+  }
+  return parsed.data;
 }
 
 export async function parseJsonBody<S extends z.ZodType>(
@@ -75,6 +96,9 @@ export function handleRouteError(error: unknown): Response {
   }
   if (error instanceof IllegalTransitionError) {
     return errorResponse(409, "illegal_transition", error.message);
+  }
+  if (error instanceof UnavailableError) {
+    return errorResponse(503, "unavailable", error.message);
   }
   if (error instanceof ConflictError) {
     return errorResponse(409, "conflict", error.message);

@@ -2,7 +2,12 @@ import "server-only";
 
 import type { PrismaClient } from "../db/generated/prisma/client";
 import { getDb } from "../db/client";
-import { keywordChunkSearch, semanticChunkSearch, type ChunkHit } from "../db/vectors";
+import {
+  keywordChunkSearch,
+  semanticChunkSearch,
+  type ChunkHit,
+  type KnowledgeKindFilter,
+} from "../db/vectors";
 import { getEmbeddingProvider, type EmbeddingProvider } from "../embeddings";
 import type { Env } from "../env";
 
@@ -23,7 +28,8 @@ export interface Retriever {
   readonly name: RetrieverName;
   /** Human-readable description recorded with eval runs. */
   readonly description: string;
-  search(query: string, limit: number): Promise<RetrievedSource[]>;
+  /** `kind` restricts results to docs or resolved tickets; omitted means both. */
+  search(query: string, limit: number, kind?: KnowledgeKindFilter): Promise<RetrievedSource[]>;
 }
 
 export const MAX_RETRIEVAL_LIMIT = 20;
@@ -68,12 +74,13 @@ export function createKeywordRetriever(db: PrismaClient = getDb()): Retriever {
   return {
     name: "keyword",
     description: "postgres-fts english, OR-ed lexemes, ts_rank_cd",
-    async search(query, limit) {
+    async search(query, limit, kind = null) {
       const capped = clampLimit(limit);
       const hits = await keywordChunkSearch(
         db,
         query.slice(0, MAX_QUERY_CHARS),
         capped * OVERFETCH,
+        kind,
       );
       return dedupeByDocument(hits, capped);
     },
@@ -87,24 +94,24 @@ export function createSemanticRetriever(
   return {
     name: "semantic",
     description: `pgvector cosine, ${embedder.model} (${embedder.dimensions}d)`,
-    async search(query, limit) {
+    async search(query, limit, kind = null) {
       const capped = clampLimit(limit);
       const [vector] = await embedder.embed([query.slice(0, MAX_QUERY_CHARS)]);
       if (!vector) {
         throw new Error("Embedding provider returned no vector for the query");
       }
-      const hits = await semanticChunkSearch(db, vector, embedder.model, capped * OVERFETCH);
+      const hits = await semanticChunkSearch(db, vector, embedder.model, capped * OVERFETCH, kind);
       return dedupeByDocument(hits, capped);
     },
   };
 }
 
 /**
- * The retriever used for triage, from PATCHDESK_RETRIEVER ("keyword" or
+ * The configured retriever, from PATCHDESK_RETRIEVER ("keyword" or
  * "semantic"). Returns null when unset: triage then runs without evidence and
  * must say so, rather than silently using a different retriever.
  */
-export function getTriageRetriever(env: Env = process.env): Retriever | null {
+export function getConfiguredRetriever(env: Env = process.env): Retriever | null {
   const choice = env["PATCHDESK_RETRIEVER"]?.trim();
   if (!choice) {
     return null;
@@ -121,6 +128,9 @@ export function getTriageRetriever(env: Env = process.env): Retriever | null {
   }
   throw new Error(`Unknown PATCHDESK_RETRIEVER value: ${choice}`);
 }
+
+/** The retriever used for triage evidence. */
+export const getTriageRetriever = getConfiguredRetriever;
 
 /** The text used as a retrieval query for a ticket. */
 export function ticketQuery(ticket: { title: string; body: string }): string {

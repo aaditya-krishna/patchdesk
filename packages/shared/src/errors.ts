@@ -7,6 +7,7 @@ export const ERROR_CODES = [
   "not_found",
   "illegal_transition",
   "conflict",
+  "unavailable",
   "internal_error",
 ] as const;
 export const ErrorCodeSchema = z.enum(ERROR_CODES);

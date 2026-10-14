@@ -44,11 +44,14 @@ export async function setChunkEmbedding(
  * Cosine-similarity search over chunks embedded with `model`. Chunks embedded
  * with a different model are excluded, never compared across models.
  */
+export type KnowledgeKindFilter = "doc" | "resolved_ticket" | null;
+
 export async function semanticChunkSearch(
   db: PrismaClient,
   queryVector: readonly number[],
   model: string,
   limit: number,
+  kind: KnowledgeKindFilter = null,
 ): Promise<ChunkHit[]> {
   const literal = toVectorLiteral(queryVector);
   return db.$queryRaw<ChunkHit[]>`
@@ -57,6 +60,7 @@ export async function semanticChunkSearch(
     FROM "DocumentChunk" c
     JOIN "KnowledgeDocument" d ON d."id" = c."documentId"
     WHERE c."embedding" IS NOT NULL AND c."embeddingModel" = ${model}
+      AND (${kind}::text IS NULL OR d."kind"::text = ${kind}::text)
     ORDER BY c."embedding" <=> ${literal}::vector, c."id"
     LIMIT ${limit}`;
 }
@@ -70,6 +74,7 @@ export async function keywordChunkSearch(
   db: PrismaClient,
   query: string,
   limit: number,
+  kind: KnowledgeKindFilter = null,
 ): Promise<ChunkHit[]> {
   return db.$queryRaw<ChunkHit[]>`
     WITH q AS (
@@ -81,6 +86,7 @@ export async function keywordChunkSearch(
     JOIN "KnowledgeDocument" d ON d."id" = c."documentId", q
     WHERE q.text IS NOT NULL
       AND to_tsvector('english', c."content") @@ to_tsquery('english', q.text)
+      AND (${kind}::text IS NULL OR d."kind"::text = ${kind}::text)
     ORDER BY "score" DESC, c."id"
     LIMIT ${limit}`;
 }
