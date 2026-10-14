@@ -12,6 +12,8 @@ export default defineConfig([
     "**/test-results/**",
     "apps/web/lib/db/generated/**",
     "**/next-env.d.ts",
+    // Answer-key tests copied into the target repo during verification; they compile there.
+    "evals/seeded-bugs/repro/**",
   ]),
   ...nextVitals,
   ...nextTs,

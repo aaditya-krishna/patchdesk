@@ -1,0 +1,17 @@
+diff --git a/src/recurrence.ts b/src/recurrence.ts
+index 14da789..9975b99 100644
+--- a/src/recurrence.ts
++++ b/src/recurrence.ts
+@@ -10,8 +10,10 @@ export function nextDueDate(dueDate: string, recurrence: Recurrence): string {
+       return addDays(dueDate, 7);
+     case "monthly": {
+       const date = toUtcDate(dueDate);
+-      date.setUTCMonth(date.getUTCMonth() + 1);
+-      return fromUtcDate(date);
++      const nextMonth = date.getUTCMonth() + 1;
++      const lastDay = new Date(Date.UTC(date.getUTCFullYear(), nextMonth + 1, 0)).getUTCDate();
++      const day = Math.min(date.getUTCDate(), lastDay);
++      return fromUtcDate(new Date(Date.UTC(date.getUTCFullYear(), nextMonth, day)));
+     }
+   }
+ }

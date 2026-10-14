@@ -1,0 +1,18 @@
+diff --git a/src/filters.ts b/src/filters.ts
+index d6e05d4..dc463e7 100644
+--- a/src/filters.ts
++++ b/src/filters.ts
+@@ -17,8 +17,11 @@ const PRIORITY_RANK: Record<Priority, number> = { high: 0, normal: 1, low: 2 };
+ /** Filters combine with AND. `today` is the viewer's calendar date (`YYYY-MM-DD`). */
+ export function filterTasks(tasks: readonly Task[], filter: TaskFilter, today: string): Task[] {
+   return tasks.filter((task) => {
+-    if (filter.label !== undefined && !task.labels.includes(filter.label)) {
+-      return false;
++    if (filter.label !== undefined) {
++      const wanted = filter.label.toLowerCase();
++      if (!task.labels.some((label) => label.toLowerCase() === wanted)) {
++        return false;
++      }
+     }
+     if (filter.assignee !== undefined && task.assignee !== filter.assignee) {
+       return false;

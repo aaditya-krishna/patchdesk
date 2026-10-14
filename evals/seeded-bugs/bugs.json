@@ -1,0 +1,50 @@
+[
+  {
+    "id": "B1",
+    "title": "Position-based actions in a filtered or sorted board view act on the wrong task",
+    "file": "src/board.ts",
+    "evalCases": ["EV-001", "EV-031"],
+    "relatedSources": ["resolved/RT-103"],
+    "testName": "seeded B1"
+  },
+  {
+    "id": "B2",
+    "title": "Due dates display one day early in negative-offset timezones",
+    "file": "src/dates.ts",
+    "evalCases": ["EV-002", "EV-032"],
+    "relatedSources": ["doc/due-dates-and-timezones"],
+    "testName": "seeded B2"
+  },
+  {
+    "id": "B3",
+    "title": "The last page of paginated results is missing its final item",
+    "file": "src/pagination.ts",
+    "evalCases": ["EV-003", "EV-047"],
+    "relatedSources": ["doc/api-pagination"],
+    "testName": "seeded B3"
+  },
+  {
+    "id": "B4",
+    "title": "Label filters are case-sensitive",
+    "file": "src/filters.ts",
+    "evalCases": ["EV-004", "EV-046"],
+    "relatedSources": ["resolved/RT-113"],
+    "testName": "seeded B4"
+  },
+  {
+    "id": "B5",
+    "title": "Monthly recurrence from the 29th-31st overflows into the following month",
+    "file": "src/recurrence.ts",
+    "evalCases": ["EV-005", "EV-033"],
+    "relatedSources": ["doc/recurring-tasks"],
+    "testName": "seeded B5"
+  },
+  {
+    "id": "B6",
+    "title": "CSV export does not quote fields containing commas, quotes, or line breaks",
+    "file": "src/csv.ts",
+    "evalCases": ["EV-006", "EV-034"],
+    "relatedSources": ["doc/csv-import-export"],
+    "testName": "seeded B6"
+  }
+]

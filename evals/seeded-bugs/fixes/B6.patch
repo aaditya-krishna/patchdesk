@@ -1,0 +1,19 @@
+diff --git a/src/csv.ts b/src/csv.ts
+index 2e6f803..b307f46 100644
+--- a/src/csv.ts
++++ b/src/csv.ts
+@@ -15,8 +15,13 @@ function row(task: Task): string[] {
+   ];
+ }
+ 
++/** RFC 4180: quote fields containing commas, quotes, or line breaks; double inner quotes. */
++function escapeField(field: string): string {
++  return /[",\r\n]/.test(field) ? `"${field.replace(/"/g, '""')}"` : field;
++}
++
+ /** Exports tasks as CSV with a header row (see the CSV section of README.md). */
+ export function exportCsv(tasks: readonly Task[]): string {
+-  const lines = [CSV_HEADER, ...tasks.map(row)].map((fields) => fields.join(","));
++  const lines = [CSV_HEADER, ...tasks.map(row)].map((fields) => fields.map(escapeField).join(","));
+   return `${lines.join("\r\n")}\r\n`;
+ }

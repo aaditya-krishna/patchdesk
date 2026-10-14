@@ -1,0 +1,17 @@
+diff --git a/src/dates.ts b/src/dates.ts
+index 5b3fa5c..12963e6 100644
+--- a/src/dates.ts
++++ b/src/dates.ts
+@@ -55,7 +55,10 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
+  */
+ export function formatDueDate(dueDate: string, timeZone: string, locale = "en-US"): string {
+   assertDate(dueDate);
+-  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone }).format(
+-    new Date(dueDate),
++  // A due date is a calendar date, not an instant: format it in UTC so every
++  // timezone shows the same date. The viewer's timezone does not apply here.
++  void timeZone;
++  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" }).format(
++    toUtcDate(dueDate),
+   );
+ }

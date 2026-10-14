@@ -1,0 +1,13 @@
+diff --git a/src/board.ts b/src/board.ts
+index 6de04db..6282b54 100644
+--- a/src/board.ts
++++ b/src/board.ts
+@@ -19,7 +19,7 @@ export class BoardView {
+   }
+ 
+   private taskAt(position: number): Task {
+-    const task = this.store.list()[position];
++    const task = this.visibleTasks()[position];
+     if (!task) {
+       throw new RangeError(`No task at position ${position}`);
+     }
