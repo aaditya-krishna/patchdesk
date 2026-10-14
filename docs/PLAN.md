@@ -78,7 +78,7 @@ Each milestone ends with: the checks passing, an `ENGINEERING_LOG.md` entry, and
    - Route handlers: `GET/POST /api/tickets`, `GET /api/tickets/[id]`.
    - Pages: inbox, ticket detail, new-ticket form, fixture banner and badge.
    - Tests: transition matrix, schema validation, route handlers against a test database, Playwright create-and-reload.
-3. **M3 Real triage and retrieval:** Claude triage adapter, ingestion + chunking, the two retrievers, eval dataset, baseline dev report.
+3. **M3 Real triage and retrieval.** ✅ (2026-10-14; the real Claude call is blocked on credentials): Claude triage adapter, ingestion + chunking, the two retrievers, eval dataset, baseline dev report.
 4. **M4 MCP and skill:** MCP server, real Claude Code trace, the `resolve-ticket` skill, the two subagents, `ARCHITECTURE.md`.
 5. **M5 Demo target:** separate repo, seeded bugs, reproduction commands.
 6. **M6 Agent pipeline:** approvals, job processing, sandboxed runner, verification parser, reviewer, draft PR.
@@ -95,3 +95,5 @@ Each milestone ends with: the checks passing, an `ENGINEERING_LOG.md` entry, and
 
 - Host port for the database is **5433**: a native PostgreSQL 18 service already uses 5432 on the development machine.
 - Pinned versions actually installed: TypeScript 6.0.3, ESLint 9.39.5, Next.js 16.3.7, Prisma 7.10.0, Auth.js 5.0.0-beta.32 (D2 resolved: v5), Zod 4.6.5, Vitest 5.0.2, Playwright 1.63.0. A 14-day `minimumReleaseAge` applies to every install.
+- D1 resolved (2026-10-14): local embeddings via transformers.js, `Xenova/all-MiniLM-L6-v2`, 384 dimensions.
+- `pnpm dev`/`build`/`start` go through `apps/web/scripts/next-with-root-env.mjs`, so Next.js sees the root `.env`.

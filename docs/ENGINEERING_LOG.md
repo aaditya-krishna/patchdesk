@@ -70,3 +70,46 @@ One entry per milestone: what was delegated to the coding agent, what was writte
 
 - The statically prerendered `/` and `/_not-found` bake "Not signed in" into the header. This is cosmetic; it could move the actor display into a dynamic segment.
 - A root `pnpm build` fails while the local `.env` has fixture mode on. This is intentional; documented in the README.
+
+---
+
+## 2026-10-14 — M3: Real triage and retrieval
+
+**Owner decisions:** local embeddings (D1: transformers.js, `Xenova/all-MiniLM-L6-v2`, 384 dimensions). For the Anthropic key, the owner deferred to "best and feasible": build and test with labeled mocks, and leave real triage marked blocked.
+
+**Delegated to Claude Code:** knowledge/eval schema and migration, the synthetic corpus (11 docs, 16 resolved tickets), the chunker, ingestion, the embedding adapter (local + labeled fixture), parameterized pgvector and full-text SQL, both retrievers, the Claude triage adapter and prompt, evidence-aware validation, the 48-case eval dataset, the eval runner and metrics, the cited-evidence UI, and all tests.
+
+**Written manually:** nothing.
+
+**Verification (actual results):**
+
+- `pnpm lint`, `pnpm typecheck`: pass (now including the `evals` package).
+- `pnpm test`: 136 passed (shared 7, evals 9, web 120 across 10 files). Integration tests ran against `patchdesk_test`, including real pgvector and `tsvector` queries and an SQL-metacharacter query.
+- `pnpm e2e`: 2 passed. The e2e web server now also ingests the corpus with the real local model.
+- `pnpm build` (fixture mode off): passes.
+- `pnpm db:seed` / `pnpm knowledge:ingest`: 27 documents, 107 chunks, 107 embedded with `Xenova/all-MiniLM-L6-v2`; second run: 27 unchanged, 0 embedded.
+- **Live dev server check:** `pnpm --filter web dev`, then `POST /api/tickets`. The server log shows `retriever=semantic sources=doc/filters-and-views,resolved/RT-113,resolved/RT-103,...`. The test ticket was deleted from the dev database afterwards.
+- `pnpm evals --split dev --triage fixture --label baseline-fixture`: report saved at `evals/reports/2026-10-14-dev-baseline-fixture.md`. Retrieval Recall@5: keyword 100.0%, semantic 97.2% (24 labeled cases); every no-match case returned results from both retrievers. Fixture triage category accuracy: 36.7% (11/30). This is a rules floor, not a model.
+- `pnpm evals --split dev --triage claude`: triage recorded as **not_run** with the authentication error from the SDK (report `2026-10-14-dev-claude-attempt.md`). No credentials exist: `ANTHROPIC_API_KEY` is unset and the `ant` CLI is not installed.
+- **Not verified:** any real Claude API call (AC-3.4). The structured-output request shape (beta Messages, `output_config.format` via `betaZodOutputFormat`, `fallbacks: "default"`) compiles against SDK 0.129.0 types but has never been sent to the API.
+
+**Mistakes caught:**
+
+1. **A bug from M2:** `pnpm dev` never loaded the root `.env`. `loadEnvConfig()` in `next.config.ts` does not reach the Next.js 16 server runtime, so every DB call returned 500 `DATABASE_URL is not set`. Playwright hid it by passing `DATABASE_URL` directly. It was caught by checking a live dev server instead of trusting a green e2e run. A first fix (`node --env-file-if-exists`) failed because Next.js forwards that flag through `NODE_OPTIONS`, where Node rejects it. Final fix: `scripts/next-with-root-env.mjs` loads `.env` (without overriding) and spawns Next.js. The regression guard (`tests/unit/launcher.test.ts`) is a static wiring check; the runtime behavior was verified manually as above. The M2 README instructions were wrong until this fix.
+2. The Bash tool corrupts heredocs containing apostrophes (it hit three times). Generated content now goes through files.
+3. A garbled duplicate first entry in the eval generator script was caught before running.
+
+**Decisions and tradeoffs:**
+
+- Default triage model is `claude-opus-5-5` at effort `medium` (configurable through `PATCHDESK_TRIAGE_MODEL` / `PATCHDESK_TRIAGE_EFFORT`), with server-side refusal fallback enabled. A cheaper model may be enough for classification; that is a decision for the owner, best made by measurement.
+- The schema sent to the model has types and enums only; `TriageResultSchema` enforces limits afterwards. This avoids depending on which JSON Schema keywords structured outputs accept, which cannot be checked without a key.
+- New validation rules: cited source IDs must be among the retrieved sources, and a result with no evidence must report insufficient evidence. Violations count as invalid output (retried once).
+- Keyword retrieval ORs lexemes (`plainto_tsquery` with `&` replaced by `|`). ANDing all of a ticket's words almost never matches.
+- No vector index (HNSW): an exact scan over 107 chunks is fast and exact. Add an index when the corpus grows.
+- Ticket text and excerpts are XML-escaped inside `<ticket>`/`<evidence>` tags, so they cannot close or forge the tags.
+
+**Follow-ups and suggestions:**
+
+- **Store the triage context on the ticket** (retrieved source IDs, retriever, prompt version, token usage). This needs new columns on the existing `Ticket` table, so per CLAUDE.md §18 it needs owner approval. Today only the cited IDs persist, plus a log line.
+- **Both retrievers return results for every no-match case.** A score threshold (or letting the model ignore weak evidence) needs a real Claude run to evaluate.
+- The fixture scored 36.7%, which shows its keyword rules are weak (8 of 11 bugs became `unclear`). This is not worth tuning, since it is only a stand-in.

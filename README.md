@@ -2,7 +2,7 @@
 
 Turns a support ticket into an evidence-backed investigation and, for suitable bugs, a tested **draft** pull request that a developer reviews. PatchDesk never merges.
 
-Status: milestone 2 of 7 (tickets end to end, with a labeled fixture triage adapter). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
+Status: milestone 3 of 7 (tickets, retrieval over a synthetic knowledge corpus, and triage with a labeled fixture adapter; the Claude adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
 
 ## Local setup
 
@@ -13,13 +13,25 @@ cp .env.example .env            # then set PATCHDESK_FIXTURE_MODE=true for local
 pnpm install
 docker compose up -d db         # PostgreSQL 17 + pgvector on host port 5433
 pnpm db:migrate
-pnpm db:seed                    # 3 demo tickets, triaged by the fixture adapter
-pnpm dev                        # http://localhost:3000
+pnpm db:seed                    # 3 demo tickets + corpus ingest (first run downloads a ~90 MB embedding model)
+pnpm dev                        # http://localhost:3000 (loads the root .env)
 ```
 
 **Fixture mode** (`PATCHDESK_FIXTURE_MODE=true`) gives anonymous access as a labeled `fixture-developer` and shows a banner on every page. It is refused when `NODE_ENV=production`, so `pnpm build` fails while it is on. That is intentional.
 
 **GitHub sign-in** needs `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`, and your login in `PATCHDESK_DEVELOPER_LOGINS`. It has not been verified yet (no OAuth app configured).
+
+**Claude triage:** set `ANTHROPIC_API_KEY` and `PATCHDESK_TRIAGE_ADAPTER=claude`. Ticket text is then sent to Anthropic; see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Evals
+
+```bash
+pnpm evals --split dev --triage fixture          # retrieval + fixture triage baseline
+pnpm evals --split dev --triage claude           # needs Anthropic credentials
+pnpm evals --split heldout --confirm-heldout     # only after dev tuning is frozen
+```
+
+Reports are saved in `evals/reports/`. The dataset (48 synthetic cases) is in `evals/datasets/`.
 
 ## Checks
 
