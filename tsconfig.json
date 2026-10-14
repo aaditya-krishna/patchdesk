@@ -3,5 +3,11 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["prisma.config.ts", "playwright.config.ts", "prisma/**/*.ts", "e2e/**/*.ts"]
+  "include": [
+    "prisma.config.ts",
+    "playwright.config.ts",
+    "prisma/**/*.ts",
+    "e2e/**/*.ts",
+    ".claude/skills/**/*.ts"
+  ]
 }
