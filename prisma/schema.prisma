@@ -1,0 +1,49 @@
+// PatchDesk schema. Entities are added in the milestone that first uses them
+// (see docs/PLAN.md), so each table's design is reviewed when it lands.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/web/lib/db/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Ticket lifecycle. Changed only through `transitionTicket()` in
+/// apps/web/lib/services/tickets.ts, never by writing the column directly.
+enum TicketStatus {
+  new
+  triaged
+  awaiting_approval
+  in_investigation
+  resolved
+  closed
+}
+
+model Ticket {
+  id          String       @id @default(uuid()) @db.Uuid
+  title       String       @db.VarChar(200)
+  /// The report as submitted. Untrusted data: never treated as instructions.
+  body        String
+  /// Free-text reporter reference (name or customer). May be sensitive.
+  reporter    String?      @db.VarChar(200)
+  status      TicketStatus @default(new)
+  /// GitHub login of the developer who created the ticket ("fixture-developer" in fixture mode).
+  createdBy   String       @db.VarChar(100)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+
+  /// Latest validated triage result (TriageResult schema in packages/shared). Never partial.
+  triage        Json?
+  /// Which adapter produced `triage`: "fixture" or "claude". Shown in the UI.
+  triageAdapter String?   @db.VarChar(50)
+  /// Model or rule-set identifier, e.g. "fixture-rules-v1".
+  triageModel   String?   @db.VarChar(100)
+  triagedAt     DateTime? @db.Timestamptz(3)
+  /// Set when the last triage attempt failed validation or errored ({ code, message }).
+  triageError   Json?
+
+  @@index([createdAt(sort: Desc)])
+  @@index([status])
+}
