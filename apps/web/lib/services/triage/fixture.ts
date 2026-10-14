@@ -39,7 +39,7 @@ function matchesAny(text: string, patterns: readonly RegExp[]): boolean {
   return patterns.some((pattern) => pattern.test(text));
 }
 
-export function fixtureTriage(input: TriageInput): TriageResult {
+export function fixtureTriage(input: Pick<TriageInput, "title" | "body">): TriageResult {
   const text = `${input.title}\n${input.body}`;
 
   const category: TriageResult["category"] = matchesAny(text, FEATURE_PATTERNS)
@@ -90,5 +90,10 @@ export function fixtureTriage(input: TriageInput): TriageResult {
 export const fixtureTriageAdapter: TriageAdapter = {
   kind: "fixture",
   model: FIXTURE_TRIAGE_MODEL,
-  triage: (input) => Promise.resolve(fixtureTriage(input)),
+  triage: (input) =>
+    Promise.resolve({
+      output: fixtureTriage(input),
+      usage: null,
+      servedModel: FIXTURE_TRIAGE_MODEL,
+    }),
 };

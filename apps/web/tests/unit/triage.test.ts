@@ -2,14 +2,24 @@ import { TriageResultSchema, type TriageResult } from "@patchdesk/shared";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  evidenceViolations,
   getTriageAdapter,
   runTriage,
   TriageConfigError,
   type TriageAdapter,
+  type TriageInput,
 } from "@/lib/services/triage";
 import { fixtureTriage, fixtureTriageAdapter } from "@/lib/services/triage/fixture";
 
-const input = { title: "Export fails", body: "Clicking export gives an error." };
+const input: TriageInput = {
+  title: "Export fails",
+  body: "Clicking export gives an error.",
+  evidence: [],
+};
+const withEvidence: TriageInput = {
+  ...input,
+  evidence: [{ sourceId: "doc/csv-import-export", title: "CSV", excerpt: "Exports use RFC 4180" }],
+};
 
 const validResult: TriageResult = {
   category: "bug",
@@ -22,27 +32,35 @@ const validResult: TriageResult = {
   confidence: 0.3,
 };
 
-/** MOCK adapter returning the given outputs in order. */
+const usage = { inputTokens: 100, outputTokens: 20 };
+
+/** MOCK adapter returning the given outputs in order, each with fixed usage. */
 function mockAdapter(...outputs: unknown[]): TriageAdapter & { calls: () => number } {
   const triage = vi.fn<TriageAdapter["triage"]>();
   for (const output of outputs) {
-    triage.mockResolvedValueOnce(output);
+    triage.mockResolvedValueOnce({ output, usage, servedModel: "mock-model" });
   }
   return { kind: "claude", model: "mock-model", triage, calls: () => triage.mock.calls.length };
 }
 
 describe("runTriage", () => {
-  it("returns valid output on the first attempt", async () => {
-    const adapter = mockAdapter(validResult);
-    const outcome = await runTriage(adapter, input);
-    expect(outcome).toEqual({ ok: true, result: validResult, attempts: 1 });
+  it("returns valid output on the first attempt with its usage", async () => {
+    const outcome = await runTriage(mockAdapter(validResult), input);
+    expect(outcome).toEqual({
+      ok: true,
+      result: validResult,
+      attempts: 1,
+      usage,
+      servedModel: "mock-model",
+    });
   });
 
-  it("retries once after invalid output", async () => {
+  it("retries once after invalid output and sums usage across attempts", async () => {
     const adapter = mockAdapter({ category: "bug" }, validResult);
     const outcome = await runTriage(adapter, input);
     expect(outcome.ok).toBe(true);
     expect(outcome.attempts).toBe(2);
+    expect(outcome.usage).toEqual({ inputTokens: 200, outputTokens: 40 });
     expect(adapter.calls()).toBe(2);
   });
 
@@ -57,6 +75,33 @@ describe("runTriage", () => {
     expect(adapter.calls()).toBe(2);
   });
 
+  it("treats a cited source that was not provided as invalid output", async () => {
+    const invented = { ...validResult, evidenceSourceIds: ["resolved/RT-999"] };
+    const outcome = await runTriage(mockAdapter(invented, invented), withEvidence);
+    expect(outcome.ok).toBe(false);
+    if (!outcome.ok) {
+      expect(outcome.error.message).toContain("resolved/RT-999");
+    }
+  });
+
+  it("accepts citations of provided sources", async () => {
+    const cited = {
+      ...validResult,
+      evidenceSourceIds: ["doc/csv-import-export"],
+      insufficientEvidence: false,
+    };
+    expect((await runTriage(mockAdapter(cited), withEvidence)).ok).toBe(true);
+  });
+
+  it("rejects a claim of sufficient evidence when no evidence was provided", async () => {
+    const overconfident = { ...validResult, insufficientEvidence: false };
+    const outcome = await runTriage(mockAdapter(overconfident, overconfident), input);
+    expect(outcome.ok).toBe(false);
+    expect(evidenceViolations(overconfident, input)).toEqual([
+      "insufficientEvidence must be true when no evidence was provided",
+    ]);
+  });
+
   it("reports an adapter exception as adapter_error", async () => {
     const adapter: TriageAdapter = {
       kind: "claude",
@@ -68,6 +113,8 @@ describe("runTriage", () => {
       ok: false,
       error: { code: "adapter_error", message: "network down" },
       attempts: 1,
+      usage: null,
+      servedModel: null,
     });
   });
 });
@@ -122,10 +169,13 @@ describe("getTriageAdapter", () => {
     expect(getTriageAdapter({ PATCHDESK_TRIAGE_ADAPTER: "fixture" })).toBe(fixtureTriageAdapter);
   });
 
-  it("rejects unknown and not-yet-implemented adapters", () => {
-    expect(() => getTriageAdapter({ PATCHDESK_TRIAGE_ADAPTER: "claude" })).toThrow(
-      TriageConfigError,
-    );
+  it("builds the Claude adapter only when explicitly chosen", () => {
+    const adapter = getTriageAdapter({ PATCHDESK_TRIAGE_ADAPTER: "claude" });
+    expect(adapter?.kind).toBe("claude");
+    expect(adapter?.model).toBe("claude-opus-5-5");
+  });
+
+  it("rejects unknown adapters", () => {
     expect(() => getTriageAdapter({ PATCHDESK_TRIAGE_ADAPTER: "gpt" })).toThrow(TriageConfigError);
   });
 });

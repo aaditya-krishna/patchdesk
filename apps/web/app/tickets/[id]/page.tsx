@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { StatusBadge } from "@/components/badges";
 import { TriagePanel } from "@/components/triage-panel";
 import { requirePageActor } from "@/lib/auth/page";
+import { getSources } from "@/lib/services/knowledge";
 import { getTicket } from "@/lib/services/tickets";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export default async function TicketDetailPage({
   if (!ticket) {
     notFound();
   }
+  const { found: citedSources } = await getSources(ticket.triage?.result.evidenceSourceIds ?? []);
   return (
     <article className="space-y-6">
       <header>
@@ -45,7 +47,7 @@ export default async function TicketDetailPage({
           {ticket.body}
         </pre>
       </section>
-      <TriagePanel ticket={ticket} />
+      <TriagePanel ticket={ticket} citedSources={citedSources} />
     </article>
   );
 }

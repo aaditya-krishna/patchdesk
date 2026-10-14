@@ -16,7 +16,19 @@ function List({ items, empty }: { items: string[]; empty: string }): ReactElemen
   );
 }
 
-export function TriagePanel({ ticket }: { ticket: Ticket }): ReactElement {
+export interface CitedSource {
+  id: string;
+  title: string;
+  sourcePath: string;
+}
+
+export function TriagePanel({
+  ticket,
+  citedSources = [],
+}: {
+  ticket: Ticket;
+  citedSources?: CitedSource[];
+}): ReactElement {
   const { triage, triageError } = ticket;
   return (
     <section
@@ -58,9 +70,24 @@ export function TriagePanel({ ticket }: { ticket: Ticket }): ReactElement {
           <dd>{Math.round(triage.result.confidence * 100)}%</dd>
           <dt className="text-zinc-500">Evidence</dt>
           <dd>
-            {triage.result.evidenceSourceIds.length === 0
-              ? "No supporting evidence cited."
-              : triage.result.evidenceSourceIds.join(", ")}
+            {triage.result.evidenceSourceIds.length === 0 ? (
+              "No supporting evidence cited."
+            ) : (
+              <ul className="list-disc pl-5" data-testid="triage-evidence">
+                {triage.result.evidenceSourceIds.map((id) => {
+                  const source = citedSources.find((item) => item.id === id);
+                  return (
+                    <li key={id}>
+                      {source ? source.title : "(source no longer in corpus)"}{" "}
+                      <code className="text-xs text-zinc-500">{id}</code>
+                      {source && (
+                        <span className="ml-1 text-xs text-zinc-500">({source.sourcePath})</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {triage.result.insufficientEvidence && (
               <span className="ml-2 font-medium text-amber-700 dark:text-amber-300">
                 Insufficient evidence for a recommendation.

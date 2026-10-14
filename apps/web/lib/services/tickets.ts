@@ -15,7 +15,11 @@ import { getDb } from "../db/client";
 import { Prisma, type Ticket as TicketRow } from "../db/generated/prisma/client";
 import { ConflictError, IllegalTransitionError, NotFoundError } from "./errors";
 import { isLegalTicketTransition } from "./ticket-status";
-import { getTriageAdapter, runTriage, type TriageAdapter } from "./triage";
+import { getTriageRetriever, ticketQuery, type Retriever } from "./retrieval";
+import { getTriageAdapter, runTriage, type TriageAdapter, type TriageEvidence } from "./triage";
+
+/** Sources offered to triage as evidence. */
+const TRIAGE_EVIDENCE_LIMIT = 5;
 
 type Db = Prisma.TransactionClient | ReturnType<typeof getDb>;
 
@@ -76,14 +80,32 @@ export async function transitionTicket(
 /**
  * Runs triage for a ticket and stores the validated result (moving a `new`
  * ticket to `triaged`), or records the failure and leaves the status alone.
+ * With a retriever, the top sources are offered as evidence; without one,
+ * triage runs with no evidence and must report that it is insufficient.
  */
-export async function triageTicket(id: string, adapter: TriageAdapter): Promise<Ticket> {
+export async function triageTicket(
+  id: string,
+  adapter: TriageAdapter,
+  retriever: Retriever | null = null,
+): Promise<Ticket> {
   const db = getDb();
   const row = await db.ticket.findUnique({ where: { id } });
   if (!row) {
     throw new NotFoundError(`Ticket ${id} not found`);
   }
-  const outcome = await runTriage(adapter, { title: row.title, body: row.body });
+  const evidence: TriageEvidence[] = retriever
+    ? (await retriever.search(ticketQuery(row), TRIAGE_EVIDENCE_LIMIT)).map((source) => ({
+        sourceId: source.sourceId,
+        title: source.title,
+        excerpt: source.excerpt,
+      }))
+    : [];
+  const outcome = await runTriage(adapter, { title: row.title, body: row.body, evidence });
+  // IDs and counts only: ticket text may be sensitive and is never logged.
+  console.info(
+    `[triage] ticket=${id} adapter=${adapter.kind}:${adapter.model} retriever=${retriever?.name ?? "none"} ` +
+      `sources=${evidence.map((item) => item.sourceId).join(",") || "-"} ok=${outcome.ok} attempts=${outcome.attempts}`,
+  );
 
   await db.$transaction(async (tx) => {
     if (outcome.ok) {
@@ -111,6 +133,8 @@ export async function triageTicket(id: string, adapter: TriageAdapter): Promise<
 export interface CreateTicketDeps {
   /** Defaults to the adapter chosen by PATCHDESK_TRIAGE_ADAPTER (null = skip triage). */
   triageAdapter?: TriageAdapter | null;
+  /** Defaults to the retriever chosen by PATCHDESK_RETRIEVER (null = no evidence). */
+  retriever?: Retriever | null;
 }
 
 /** Creates a ticket, then triages it if an adapter is configured. */
@@ -131,7 +155,8 @@ export async function createTicket(
   if (!adapter) {
     return toTicket(row);
   }
-  return triageTicket(row.id, adapter);
+  const retriever = deps.retriever === undefined ? getTriageRetriever() : deps.retriever;
+  return triageTicket(row.id, adapter, retriever);
 }
 
 export async function getTicket(id: string): Promise<Ticket | null> {

@@ -15,7 +15,8 @@ const input = { title: "Login fails", body: "Clicking login shows an error page.
 const invalidAdapter: TriageAdapter = {
   kind: "claude",
   model: "mock-invalid",
-  triage: () => Promise.resolve({ category: "bug" }),
+  triage: () =>
+    Promise.resolve({ output: { category: "bug" }, usage: null, servedModel: "mock-invalid" }),
 };
 
 beforeEach(async () => {

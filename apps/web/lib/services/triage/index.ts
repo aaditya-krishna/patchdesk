@@ -1,10 +1,11 @@
 import type { Env } from "../../env";
 
+import { createClaudeTriageAdapterFromEnv } from "../../llm/claude-triage";
 import { fixtureTriageAdapter } from "./fixture";
 import type { TriageAdapter } from "./types";
 
-export type { TriageAdapter, TriageInput } from "./types";
-export { runTriage, type TriageOutcome } from "./run";
+export type { TriageAdapter, TriageEvidence, TriageInput, TokenUsage } from "./types";
+export { evidenceViolations, runTriage, type TriageOutcome } from "./run";
 
 export class TriageConfigError extends Error {
   constructor(message: string) {
@@ -27,9 +28,7 @@ export function getTriageAdapter(env: Env = process.env): TriageAdapter | null {
     return fixtureTriageAdapter;
   }
   if (choice === "claude") {
-    throw new TriageConfigError(
-      "The claude triage adapter is planned for M3 and not implemented yet",
-    );
+    return createClaudeTriageAdapterFromEnv(env);
   }
   throw new TriageConfigError(`Unknown PATCHDESK_TRIAGE_ADAPTER value: ${choice}`);
 }
