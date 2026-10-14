@@ -7,8 +7,8 @@ export type Role = "developer" | "viewer";
 export interface Actor {
   login: string;
   role: Role;
-  /** "fixture" means anonymous local fixture mode; the UI labels it. */
-  source: "github" | "fixture";
+  /** "fixture" means anonymous local fixture mode (labeled in the UI); "service" is the MCP token. */
+  source: "github" | "fixture" | "service";
 }
 
 export class AuthError extends Error {
