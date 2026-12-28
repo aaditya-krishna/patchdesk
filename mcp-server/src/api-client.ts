@@ -1,7 +1,9 @@
 import {
   ErrorResponseSchema,
+  RunResponseSchema,
   SearchResolvedTicketsResponseSchema,
   TicketResponseSchema,
+  type RunDetail,
   type SearchResolvedTicketsResponse,
   type Ticket,
 } from "@patchdesk/shared";
@@ -11,6 +13,7 @@ import type { z } from "zod";
 export interface PatchDeskApi {
   getTicket(ticketId: string): Promise<Ticket>;
   searchResolvedTickets(query: string, limit: number): Promise<SearchResolvedTicketsResponse>;
+  getRun(runId: string): Promise<RunDetail>;
 }
 
 export class PatchDeskApiError extends Error {
@@ -70,5 +73,10 @@ export class HttpPatchDeskApi implements PatchDeskApi {
       `/api/resolved-tickets?${params.toString()}`,
       SearchResolvedTicketsResponseSchema,
     );
+  }
+
+  async getRun(runId: string): Promise<RunDetail> {
+    const { run } = await this.get(`/api/runs/${encodeURIComponent(runId)}`, RunResponseSchema);
+    return run;
   }
 }

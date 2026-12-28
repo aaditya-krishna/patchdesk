@@ -107,15 +107,34 @@ export function registerPatchDeskTools(server: McpServer, api: PatchDeskApi): vo
     {
       title: "Get run results",
       description:
-        "Returns an investigation run's steps and actual verification results. PLANNED: agent runs do not exist until milestone 6, so this tool currently always reports that.",
+        "Returns an investigation run: its state, the steps that ran, and the actual verification outcomes (passed, failed, or not_run, never inferred), plus artifact names, the target commit, and any draft PR link.",
       inputSchema: { run_id: z.uuid().describe("The run's UUID") },
       annotations: READ_ONLY,
     },
-    ({ run_id }) =>
-      Promise.resolve(
-        failure(
-          `Run ${run_id}: agent runs are not implemented yet (planned for milestone 6). No results exist.`,
-        ),
-      ),
+    async ({ run_id }) => {
+      try {
+        const run = await api.getRun(run_id);
+        return json({
+          id: run.id,
+          ticketId: run.ticketId,
+          state: run.state,
+          runner: run.runner,
+          summary: run.summary,
+          targetCommitSha: run.targetCommitSha,
+          branchName: run.branchName,
+          prUrl: run.prUrl,
+          steps: run.steps.map((step) => ({
+            key: step.key,
+            name: step.name,
+            status: step.status,
+            outcome: step.outcome,
+          })),
+          artifacts: run.artifacts.map((artifact) => `${artifact.kind}/${artifact.name}`),
+          errors: run.errors,
+        });
+      } catch (error) {
+        return failure(describeError(error));
+      }
+    },
   );
 }
