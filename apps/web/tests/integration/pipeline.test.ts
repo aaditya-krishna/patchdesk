@@ -324,6 +324,38 @@ describe("internal endpoints", () => {
     ]);
   });
 
+  it("complete answers 409 to changes the worker may not make, and changes nothing", async () => {
+    const ticketId = await bugTicket();
+    await approveTicket(ticketId, "key-route-00002", developer, undefined);
+    const claim = await claimNextRun("worker-a", 120, null);
+    const runId = claim?.run.id ?? "";
+    const send = (body: CompleteRequest, token = WORKER_TOKEN): Promise<Response> =>
+      completeRoute(
+        new Request("http://test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+        }),
+        { params: Promise.resolve({ id: runId }) },
+      );
+    const expectConflict = async (body: CompleteRequest, state: string): Promise<void> => {
+      const response = await send(body);
+      expect(response.status).toBe(409);
+      expect(ErrorResponseSchema.parse(await response.json()).error.code).toBe("conflict");
+      expect((await getRunDetail(runId))?.state).toBe(state);
+    };
+
+    expect((await send(complete(), "x".repeat(48))).status).toBe(401);
+    // Success without the recorded checks that support it.
+    await expectConflict(complete({ state: "review_required" }), "running");
+    // A worker that does not hold the lease.
+    await expectConflict(complete({ workerId: "worker-b" }), "running");
+
+    expect((await send(complete())).status).toBe(200);
+    // A finished run cannot be moved to another state.
+    await expectConflict(complete({ state: "failed" }), "needs_information");
+  });
+
   it("complete rejects a success claim without a PR URL for draft_pr_created", async () => {
     const request = new Request("http://test", {
       method: "POST",

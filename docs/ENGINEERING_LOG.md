@@ -188,7 +188,7 @@ One entry per milestone: what was delegated to the coding agent, what was writte
 
 ## 2026-12-28 — M6: Agent pipeline (in progress)
 
-**Status:** the whole path is built and runs end to end with stand-ins. It has **never** run with a real Claude model or a real GitHub repository, so M6 is not complete. 7 of 15 criteria are met; see `docs/ACCEPTANCE_CRITERIA.md`.
+**Status:** the whole path is built and runs end to end with stand-ins. It has **never** run with a real Claude model or a real GitHub repository, so M6 is not complete. 8 of 15 criteria are met; see `docs/ACCEPTANCE_CRITERIA.md`.
 
 **Delegated to Claude Code:** approvals and run leasing, the internal worker API, the run panel, the `get_run_results` tool, the Python worker (job loop, checkouts, sandbox, verification, draft PRs), the Claude Code runner with its gateway, and all tests.
 
@@ -198,7 +198,7 @@ One entry per milestone: what was delegated to the coding agent, what was writte
 
 | Check                                       | Result                                                                                                                    |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Vitest                                      | 228 passed                                                                                                                |
+| Vitest                                      | 229 passed                                                                                                                |
 | Worker tests on Windows                     | 133 passed, 4 skipped; with real containers, 135 passed, 2 skipped (a Linux-only test, and one that needs symlink rights) |
 | Worker tests on Linux, with real containers | 137 passed. Run in a Linux container with its own Docker engine, not on a separate machine                                |
 | Playwright                                  | 3 passed, including approval with the real worker and the **fixture** runner                                              |
@@ -227,7 +227,6 @@ One entry per milestone: what was delegated to the coding agent, what was writte
 **Follow-ups:**
 
 - Owner: add `ANTHROPIC_API_KEY`, then do the first real run on B3. Create the public `patchdesk-demo-target` repository and its token, then open the first real draft PR.
-- AC-6.4 is still open. Tests cover 401 for a wrong token, and the service rejecting illegal changes. No test yet checks the 409 response from the endpoint itself.
 - `docs/ARCHITECTURE.md` still says "Status as of M4" at the top, and its skill and subagent table needs an update after the first real run.
 - Finished run directories are never cleaned up.
 
