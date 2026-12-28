@@ -20,7 +20,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from . import process
 from .checkout import Checkout
-from .config import REPO_ROOT
+from .config import REPO_ROOT, ConfigError
 from .runner import RunnerResult
 from .sandbox import ContainerSpec, DockerSandbox, Limits, docker_environment, run_container
 from .transcript import GatewayUsage, Transcript, parse_gateway_log, parse_transcript
@@ -30,6 +30,16 @@ log = logging.getLogger("patchdesk_worker")
 
 ANTHROPIC_API = "https://api.anthropic.com"
 GATEWAY_READY_SECONDS = 20
+
+#: The first Docker Engine that supports ISOLATED_NETWORK. Engine 26 ignores it silently.
+MIN_DOCKER_ENGINE = 28
+#: `--internal` alone still gives the host an address on the network, so on Linux the
+#: agent could reach any host service listening on all interfaces. This removes it.
+ISOLATED_NETWORK = [
+    "--internal",
+    "--opt",
+    "com.docker.network.bridge.gateway_mode_ipv4=isolated",
+]
 
 TOOLS = "Read,Grep,Glob,Edit,Write,Bash,Agent,Skill"
 #: Bash is allowed because the container is the boundary: it has no secrets, no
@@ -70,6 +80,16 @@ def container_url(url: str) -> str:
         return url
     port = f":{parts.port}" if parts.port else ""
     return urlunsplit((parts.scheme, f"host.docker.internal{port}", parts.path, "", ""))
+
+
+def require_docker_engine(version: str) -> None:
+    """Refuses engines that would leave the host reachable from the agent's network."""
+    major = version.strip().split(".")[0]
+    if not major.isdecimal() or int(major) < MIN_DOCKER_ENGINE:
+        raise ConfigError(
+            f"PATCHDESK_RUNNER=claude needs Docker Engine {MIN_DOCKER_ENGINE} or later to keep the "
+            f"agent away from this machine; found {version.strip() or 'no running engine'}"
+        )
 
 
 def claude_command(ticket_id: str, model: str, limits: dict[str, Any]) -> list[str]:
@@ -179,6 +199,10 @@ class ClaudeRunner:
             "GATEWAY_PATCHDESK_UPSTREAM": container_url(patchdesk_url),
         }
 
+    def check_engine(self) -> None:
+        result = self._docker(["version", "--format", "{{.Server.Version}}"])
+        require_docker_engine(result.stdout if result.ok else "")
+
     def run(self, checkout: Checkout, context: dict[str, Any]) -> RunnerResult:
         installed = self.sandbox.install(checkout.path)
         if not installed.ok:
@@ -283,7 +307,7 @@ class ClaudeRunner:
             "GATEWAY_TOKEN_BUDGET": str(limits["tokenBudget"]),
             "GATEWAY_LIFETIME_SECONDS": str(limits["wallClockSeconds"] + 120),
         }
-        self._checked(["network", "create", "--internal", network])
+        self._checked(["network", "create", *ISOLATED_NETWORK, network])
         self._checked(
             [
                 "run",

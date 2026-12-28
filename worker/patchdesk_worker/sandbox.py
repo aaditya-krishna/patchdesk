@@ -10,12 +10,13 @@ inheriting the worker's environment.
 from __future__ import annotations
 
 import os
+import sys
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import process
-from .config import REPO_ROOT
+from .config import REPO_ROOT, ConfigError
 
 SCRIPTS_DIR = REPO_ROOT / ".claude" / "skills" / "resolve-ticket" / "scripts"
 
@@ -45,6 +46,19 @@ class ContainerSpec:
     network_name: str | None = None
 
 
+def container_user() -> str:
+    """The user containers run as.
+
+    On Linux a mounted checkout keeps its owner, so containers must run as the
+    worker's own user to write to it. Docker Desktop maps ownership itself.
+    """
+    if sys.platform == "win32":
+        return "node"
+    if os.getuid() == 0:
+        raise ConfigError("do not run the worker as root: target code would run as root too")
+    return f"{os.getuid()}:{os.getgid()}"
+
+
 def docker_args(spec: ContainerSpec, name: str) -> list[str]:
     args = [
         "docker",
@@ -63,7 +77,9 @@ def docker_args(spec: ContainerSpec, name: str) -> list[str]:
         "--security-opt",
         "no-new-privileges",
         "--user",
-        "node",
+        container_user(),
+        # That user may have no home directory in the image. /tmp is always writable.
+        "--env=HOME=/tmp",
         "-v",
         f"{spec.workdir_mount}:/work{':ro' if spec.workdir_read_only else ''}",
         "-w",

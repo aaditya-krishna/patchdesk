@@ -66,7 +66,7 @@ For each run the worker (`worker/patchdesk_worker/pipeline.py`):
 3. Makes a second, clean clone that the runner never touched and installs the locked dependencies there.
 4. Runs the named regression test without the patch (it must fail) and with it (it must pass), then the full suite and typecheck.
 
-Checks run in containers with no network, a read-only checkout, resource limits, and no secrets. The install step has network access but no secrets. Any `failed` or `not_run` check ends the run in `failed`.
+Checks run in containers with no network, a read-only checkout, resource limits, and no secrets. On Linux, containers run as the worker's own user so that they can write to the checkout, and the worker refuses to start as root. The install step has network access but no secrets. Any `failed` or `not_run` check ends the run in `failed`.
 
 **Known limit:** the regression test is written by the runner and runs in the same process as the test reporter, so a deliberately malicious test could forge its own result. The full suite, the stored diff, and human review are the safeguards for that.
 
@@ -83,7 +83,7 @@ Checks run in containers with no network, a read-only checkout, resource limits,
 
 Each run gets three things, all removed afterwards:
 
-- **An internal Docker network** with no route to the internet or the host.
+- **An isolated internal Docker network** with no route to the internet or the host, and no external name lookups. `--internal` alone is not enough: on Linux the host keeps an address on that network. The `isolated` gateway mode removes it. It needs Docker Engine 28 or later, so the worker refuses to start the Claude runner on an older engine.
 - **A gateway container** (`worker/agent/gateway.mjs`) that holds the Anthropic key and the PatchDesk token and adds them to requests. It allows only Claude message calls for the configured model, and read-only PatchDesk calls for this run's ticket, resolved-ticket search, and run results.
 - **The agent container**, which runs Claude Code and can reach only the gateway. It holds placeholder credentials.
 

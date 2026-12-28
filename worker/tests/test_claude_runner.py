@@ -6,6 +6,7 @@ from typing import Any
 import pytest
 
 from patchdesk_worker import claude_runner as cr
+from patchdesk_worker.config import ConfigError
 from patchdesk_worker.transcript import (
     GatewayUsage,
     Transcript,
@@ -181,3 +182,14 @@ def test_gateway_log_ignores_failed_models_and_junk() -> None:
     usage = parse_gateway_log(log + "\ngarbage")
     assert (usage.models, usage.input, usage.output) == (["a"], 1, 2)
     assert usage.denied == ["GET model/x"]
+
+
+@pytest.mark.parametrize("version", ["", "26.1.4", "27.5.1", "unknown"])
+def test_engines_that_would_expose_the_host_are_refused(version: str) -> None:
+    with pytest.raises(ConfigError, match="Docker Engine 28"):
+        cr.require_docker_engine(version)
+
+
+@pytest.mark.parametrize("version", ["28.0.4\n", "29.8.1", "30.0.0-rc.1"])
+def test_engines_that_isolate_the_network_are_accepted(version: str) -> None:
+    cr.require_docker_engine(version)

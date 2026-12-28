@@ -14,7 +14,7 @@ from .github import GitHubPublisher
 from .jobs import ApiError, PatchDeskClient
 from .pipeline import process_run
 from .runner import FixtureRunner, Runner
-from .sandbox import DockerSandbox
+from .sandbox import DockerSandbox, container_user
 
 POLL_SECONDS = 3
 log = logging.getLogger("patchdesk_worker")
@@ -55,9 +55,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
+        container_user()  # refuses root before any work is claimed
         config = WorkerConfig.from_env()
         sandbox = DockerSandbox(config.sandbox_image, config.command_timeout_seconds)
         runner = create_runner(config, sandbox)
+        if isinstance(runner, ClaudeRunner):
+            runner.check_engine()
         head_commit(config.target_repo_path)
         publisher = create_publisher(config)
     except (ConfigError, RuntimeError, ValueError) as error:

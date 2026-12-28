@@ -44,6 +44,10 @@ const t=(n,u,o)=>fetch(u,{signal:AbortSignal.timeout(4000),...o})
   .then(r=>n+' '+r.status,()=>n+' blocked');
 Promise.all([t('internet','https://registry.npmjs.org'),t('ip','http://1.1.1.1'),
 t('host','http://host.docker.internal:'+process.argv[1]),
+// On Linux the host is normally the first address of a container's own network.
+t('bridge','http://'+Object.values(require('os').networkInterfaces()).flat()
+  .find(i=>!i.internal&&i.family==='IPv4').address.replace(/[0-9]+$/,'1')+':'+process.argv[1]),
+require('dns').promises.lookup('example.com').then(()=>'dns resolved',()=>'dns blocked'),
 t('approve','http://gateway:8081/api/tickets/x/approvals',{method:'POST'}),
 t('files','http://gateway:8080/v1/files')]).then(r=>console.log(r.join(String.fromCharCode(10))))
 " PORT >> .patchdesk/probe.txt 2>&1; cat .patchdesk/probe.txt
@@ -271,6 +275,8 @@ def test_scripted_fix_is_verified_and_the_agent_is_contained(
         "internet blocked",
         "ip blocked",
         "host blocked",
+        "bridge blocked",
+        "dns blocked",
         "approve 403",
         "files 403",
     ):
