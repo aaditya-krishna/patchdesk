@@ -40,6 +40,8 @@ export default defineConfig({
             DATABASE_URL: process.env["TEST_DATABASE_URL"] ?? "",
             PATCHDESK_FIXTURE_MODE: "false",
             PATCHDESK_TRIAGE_ADAPTER: "fixture",
+            // The semantic retriever would download its model on a fresh machine.
+            PATCHDESK_RETRIEVER: "keyword",
           },
         },
       },
