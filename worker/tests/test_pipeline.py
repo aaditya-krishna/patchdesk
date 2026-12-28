@@ -10,6 +10,7 @@ import pytest
 from patchdesk_worker import pipeline
 from patchdesk_worker.checkout import Checkout
 from patchdesk_worker.config import WorkerConfig
+from patchdesk_worker.github import DraftRequest, PublishError, PullRequest
 from patchdesk_worker.process import ProcessResult
 from patchdesk_worker.runner import RunnerResult
 
@@ -215,3 +216,88 @@ def test_large_artifacts_are_split_not_truncated(
         "log/big.log.part1of2": "a" * 10,
         "log/big.log.part2of2": "b" * 5,
     }
+
+
+APPROVED = handoff(review={"verdict": "approve", "concerns": []})
+
+
+class MockPublisher:
+    """MOCK publisher: records requests and never contacts GitHub."""
+
+    def __init__(self, error: Exception | None = None) -> None:
+        self.error = error
+        self.requests: list[DraftRequest] = []
+
+    def publish(
+        self, request: DraftRequest, target: Path, run_dir: Path, patch: Path
+    ) -> PullRequest:
+        self.requests.append(request)
+        if self.error:
+            raise self.error
+        return PullRequest("https://github.com/owner/demo/pull/7", 7)
+
+
+def test_verified_and_reviewed_fix_opens_a_draft_pr(
+    claim: dict[str, Any], client: MockClient, config: WorkerConfig
+) -> None:
+    publisher = MockPublisher()
+    runner = MockRunner(write_fix, write_test, handoff_body=APPROVED)
+    state = pipeline.process_run(claim, client, config, runner, MockSandbox(), publisher)
+    assert state == "draft_pr_created"
+    assert client.completions[0]["prUrl"] == "https://github.com/owner/demo/pull/7"
+    assert client.completions[0]["prNumber"] == 7
+    [request] = publisher.requests
+    assert [(name, outcome) for name, outcome, _ in request.checks] == [
+        ("regression-before", "failed"),
+        ("regression-after", "passed"),
+        ("full-suite", "passed"),
+        ("typecheck", "passed"),
+    ]
+
+
+def test_failed_checks_never_reach_the_publisher(
+    claim: dict[str, Any], client: MockClient, config: WorkerConfig
+) -> None:
+    publisher = MockPublisher()
+    runner = MockRunner(write_fix, write_test, handoff_body=APPROVED)
+    sandbox = MockSandbox(full_suite=make_result(137))
+    assert pipeline.process_run(claim, client, config, runner, sandbox, publisher) == "failed"
+    assert publisher.requests == []
+
+
+@pytest.mark.parametrize("review", [None, {"verdict": "changes_requested", "concerns": []}])
+def test_no_pr_without_an_approving_reviewer(
+    claim: dict[str, Any],
+    client: MockClient,
+    config: WorkerConfig,
+    review: dict[str, Any] | None,
+) -> None:
+    publisher = MockPublisher()
+    runner = MockRunner(write_fix, write_test, handoff_body=handoff(review=review))
+    state = pipeline.process_run(claim, client, config, runner, MockSandbox(), publisher)
+    assert state == "review_required"
+    assert publisher.requests == []
+
+
+def test_fixture_runs_never_open_a_pr(
+    claim: dict[str, Any], client: MockClient, config: WorkerConfig
+) -> None:
+    publisher = MockPublisher()
+    runner = MockRunner(write_fix, write_test, handoff_body=APPROVED)
+    runner.name = "fixture-answer-key"
+    state = pipeline.process_run(claim, client, config, runner, MockSandbox(), publisher)
+    assert state == "review_required"
+    assert publisher.requests == []
+    assert "fixture runs never open one" in client.completions[0]["summary"]
+
+
+def test_publish_failure_keeps_the_verified_change_for_review(
+    claim: dict[str, Any], client: MockClient, config: WorkerConfig
+) -> None:
+    publisher = MockPublisher(PublishError("HTTP 403"))
+    runner = MockRunner(write_fix, write_test, handoff_body=APPROVED)
+    state = pipeline.process_run(claim, client, config, runner, MockSandbox(), publisher)
+    assert state == "review_required"
+    assert client.completions[0]["errors"] == [{"code": "publish_failed", "message": "HTTP 403"}]
+    assert client.steps["publish"]["status"] == "failed"
+    assert "prUrl" not in client.completions[0]

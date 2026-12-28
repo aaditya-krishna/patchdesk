@@ -9,6 +9,7 @@ import time
 
 from .checkout import head_commit
 from .config import ConfigError, WorkerConfig
+from .github import GitHubPublisher
 from .jobs import ApiError, PatchDeskClient
 from .pipeline import process_run
 from .runner import create_runner
@@ -16,6 +17,14 @@ from .sandbox import DockerSandbox
 
 POLL_SECONDS = 3
 log = logging.getLogger("patchdesk_worker")
+
+
+def create_publisher(config: WorkerConfig) -> GitHubPublisher | None:
+    if config.github_token is None and config.github_repo is None:
+        return None
+    if config.github_token is None or config.github_repo is None:
+        raise ConfigError("set both PATCHDESK_GITHUB_TOKEN and PATCHDESK_GITHUB_REPO, or neither")
+    return GitHubPublisher(config.github_token, config.github_repo)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,7 +36,8 @@ def main(argv: list[str] | None = None) -> int:
         config = WorkerConfig.from_env()
         runner = create_runner(config)
         head_commit(config.target_repo_path)
-    except (ConfigError, RuntimeError) as error:
+        publisher = create_publisher(config)
+    except (ConfigError, RuntimeError, ValueError) as error:
         log.error("cannot start: %s", error)
         return 2
     client = PatchDeskClient(config.api_url, config.worker_token, config.worker_id)
@@ -39,7 +49,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 claim = client.claim(config.lease_seconds)
                 if claim is not None:
-                    state = process_run(claim, client, config, runner, sandbox)
+                    state = process_run(claim, client, config, runner, sandbox, publisher)
                     log.info("run %s finished: %s", claim["run"]["id"], state or "lease lost")
             except ApiError as error:
                 if error.status in (401, 403):

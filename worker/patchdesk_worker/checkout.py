@@ -9,6 +9,7 @@ Each run directory holds:
                 changes through it, because Git settings inside repo/.git could
                 make a Git command on the host execute something.
   verify/       a clean clone where the patch is checked.
+  publish/      a clean clone where the verified patch is committed for a draft PR.
 """
 
 from __future__ import annotations
@@ -115,9 +116,12 @@ def prepare_checkout(
 
 def prepare_verification(target_repo: Path, checkout: Checkout) -> Path:
     """A clean clone at the base commit, untouched by the agent."""
-    path = checkout.run_dir / "verify"
+    return clone_at(target_repo, checkout.run_dir / "verify", checkout.base_commit)
+
+
+def clone_at(target_repo: Path, path: Path, commit: str) -> Path:
     _clone(target_repo, path)
-    git(["checkout", "--quiet", "--detach", checkout.base_commit], cwd=path)
+    git(["checkout", "--quiet", "--detach", commit], cwd=path)
     return path
 
 

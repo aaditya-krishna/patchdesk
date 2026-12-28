@@ -21,6 +21,10 @@ class Handoff:
     regression_test_file: str | None
     regression_test_name: str | None
     missing_information: list[str]
+    reproduction_steps: list[str]
+    unresolved_concerns: list[str]
+    #: "approve", "changes_requested", or None when no reviewer ran.
+    review_verdict: str | None
 
 
 _KEYS = {
@@ -85,16 +89,18 @@ def parse_handoff(raw: str | None, ticket_id: str) -> Handoff:
     _text(data["hypothesis"], 4_000, "hypothesis", allow_empty=True)
 
     reproduction = _object(data["reproduction"], {"steps", "regressionTest"}, "reproduction")
-    _texts(reproduction["steps"], 20, 500, "reproduction.steps")
+    steps = _texts(reproduction["steps"], 20, 500, "reproduction.steps")
     test_file = test_name = None
     if reproduction["regressionTest"] is not None:
         test = _object(reproduction["regressionTest"], {"file", "name"}, "regressionTest")
         test_file = _text(test["file"], 500, "regressionTest.file")
         test_name = _text(test["name"], 500, "regressionTest.name")
+    verdict = None
     if data["review"] is not None:
         review = _object(data["review"], {"verdict", "concerns"}, "review")
         if review["verdict"] not in ("approve", "changes_requested"):
             raise HandoffError("review.verdict must be approve or changes_requested")
+        verdict = review["verdict"]
         _texts(review["concerns"], 30, 1_000, "review.concerns")
     if outcome == "fixed" and test_file is None:
         raise HandoffError("a fixed outcome needs a regression test")
@@ -104,4 +110,7 @@ def parse_handoff(raw: str | None, ticket_id: str) -> Handoff:
         regression_test_file=test_file,
         regression_test_name=test_name,
         missing_information=lists["missingInformation"],
+        reproduction_steps=steps,
+        unresolved_concerns=lists["unresolvedConcerns"],
+        review_verdict=verdict,
     )

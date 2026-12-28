@@ -18,7 +18,8 @@ Status as of M4 (2026-10-14). Sections marked _planned_ describe design, not run
 | Eval runner                                           | `evals/`                                  | working                                                                    |
 | MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                 | see below                                                                  |
 | Worker: job loop, sandbox, independent verification   | `worker/`                                 | working with the labeled fixture runner                                    |
-| Worker: Claude Code runner, draft PRs                 | `worker/`                                 | planned (M6)                                                               |
+| Worker: draft PRs                                     | `worker/patchdesk_worker/github.py`       | tested against a mock GitHub only; no real PR opened yet                   |
+| Worker: Claude Code runner                            | `worker/`                                 | planned (M6)                                                               |
 
 ## Triage flow
 
@@ -68,3 +69,12 @@ For each run the worker (`worker/patchdesk_worker/pipeline.py`):
 Checks run in containers with no network, a read-only checkout, resource limits, and no secrets. The install step has network access but no secrets. Any `failed` or `not_run` check ends the run in `failed`.
 
 **Known limit:** the regression test is written by the runner and runs in the same process as the test reporter, so a deliberately malicious test could forge its own result. The full suite, the stored diff, and human review are the safeguards for that.
+
+## Draft pull requests
+
+`worker/patchdesk_worker/github.py` is the only code that uses the GitHub token. A run opens a draft PR only when every check above has the required outcome, the reviewer approved, and the runner is not a fixture. Otherwise a verified change waits in `review_required`.
+
+- It pushes only to the run's own `patchdesk/run-<id>` branch, never with force, and refuses if the target commit is not already on GitHub.
+- The same change always produces the same commit, so a retry reuses its branch and PR. If the branch holds different content or the PR was closed, it stops and reports that.
+- The token goes to Git through the environment, not the command line or `.git/config`, and is removed from error messages.
+- **Data sent to GitHub:** the ticket ID and title, the run ID, the agent's summary, reproduction steps and concerns, the changed files, and the check results. The ticket body is not sent, but the agent's text may quote it. Anyone who can read the demo repository can read all of this.

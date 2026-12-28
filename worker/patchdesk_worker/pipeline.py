@@ -4,6 +4,9 @@ The runner's own claims never decide the result. A run is offered for review
 only when, in a clean clone the runner never touched, the named regression
 test fails without the patch, passes with it, and the full suite and
 typecheck pass. Anything else ends in `failed` or `needs_information`.
+
+A draft PR also needs an approving reviewer and a runner that is not a fixture.
+If the PR cannot be opened, the verified change waits in `review_required`.
 """
 
 from __future__ import annotations
@@ -18,6 +21,7 @@ from typing import Any, Protocol
 
 from . import checkout as co
 from .config import WorkerConfig
+from .github import DraftRequest, Publisher, PublishError, PullRequest
 from .handoff import Handoff, HandoffError, parse_handoff
 from .jobs import Heartbeat, LeaseLostError, PatchDeskClient, now_iso
 from .process import ProcessResult
@@ -66,6 +70,7 @@ class Result:
     state: str
     summary: str
     errors: list[dict[str, str]] = field(default_factory=list)
+    pull_request: PullRequest | None = None
 
 
 class _Run:
@@ -77,6 +82,7 @@ class _Run:
         runner: Runner,
         sandbox: Sandbox,
         lease_lost: Callable[[], str | None],
+        publisher: Publisher | None = None,
     ) -> None:
         self.id: str = claim["run"]["id"]
         self.branch: str = claim["run"]["branchName"]
@@ -86,6 +92,7 @@ class _Run:
         self.runner = runner
         self.sandbox = sandbox
         self.lease_lost = lease_lost
+        self.publisher = publisher
         self.usage = RunnerResult()
 
     # --- reporting ---
@@ -173,8 +180,9 @@ class _Run:
             return Result(state, summary)
 
         with self.step("policy", "Changed files stay within the allowed paths") as step:
-            patch = self._collect_patch(checkout, handoff, step)
-        return self._verify(checkout, handoff, patch)
+            patch, files = self._collect_patch(checkout, handoff, step)
+        checks = self._verify(checkout, handoff, patch)
+        return self._publish(checkout, handoff, patch, files, checks)
 
     def _read_handoff(self, checkout: co.Checkout) -> Handoff:
         raw = co.read_handoff(checkout)
@@ -185,7 +193,9 @@ class _Run:
         except HandoffError as error:
             raise RunFailedError("invalid_handoff", str(error)) from error
 
-    def _collect_patch(self, checkout: co.Checkout, handoff: Handoff, step: Step) -> Path:
+    def _collect_patch(
+        self, checkout: co.Checkout, handoff: Handoff, step: Step
+    ) -> tuple[Path, list[str]]:
         files = co.changed_files(checkout)
         step.detail["changedFiles"] = files
         patch = checkout.run_dir / "change.patch"
@@ -202,9 +212,9 @@ class _Run:
             )
         if files == [handoff.regression_test_file]:
             raise RunFailedError("no_fix", "the change contains a test but no fix")
-        return patch
+        return patch, files
 
-    def _verify(self, checkout: co.Checkout, handoff: Handoff, patch: Path) -> Result:
+    def _verify(self, checkout: co.Checkout, handoff: Handoff, patch: Path) -> dict[str, Check]:
         test_file = handoff.regression_test_file or ""
         test_name = handoff.regression_test_name
         with self.step("install", "Install locked dependencies in a clean clone"):
@@ -258,12 +268,60 @@ class _Run:
         problems = [f"{k}: {c.outcome} ({c.reason})" for k, c in results.items() if not _good(c)]
         if problems:
             raise RunFailedError("checks_failed", "; ".join(problems))
-        return Result(
-            "review_required",
+        return {"regression-before": before, **results}
+
+    def _publish(
+        self,
+        checkout: co.Checkout,
+        handoff: Handoff,
+        patch: Path,
+        files: list[str],
+        checks: dict[str, Check],
+    ) -> Result:
+        verified = (
             f"{handoff.summary} The regression test failed before the patch and passed after it; "
-            "the full suite and typecheck passed. No draft PR was opened: "
-            "PR creation is not implemented yet.",
+            "the full suite and typecheck passed."
         )
+        publisher = self.publisher
+        blocked = None
+        if self.runner.name.startswith("fixture"):
+            blocked = "fixture runs never open one"
+        elif handoff.review_verdict != "approve":
+            blocked = f"the reviewer's verdict was {handoff.review_verdict or 'not recorded'}"
+        elif publisher is None:
+            blocked = "GitHub is not configured"
+        if blocked is not None or publisher is None:
+            return Result("review_required", f"{verified} No draft PR was opened: {blocked}.")
+
+        request = DraftRequest(
+            run_id=self.id,
+            ticket_id=self.context["ticket"]["id"],
+            ticket_title=self.context["ticket"]["title"],
+            branch=self.branch,
+            base_commit=checkout.base_commit,
+            summary=handoff.summary,
+            reproduction_steps=handoff.reproduction_steps,
+            changed_files=files,
+            checks=[(name, check.outcome, check.reason) for name, check in checks.items()],
+            unresolved_concerns=handoff.unresolved_concerns,
+            runner=self.runner.name,
+        )
+        try:
+            with self.step("publish", "Open a draft pull request") as step:
+                pull = publisher.publish(
+                    request, self.config.target_repo_path, checkout.run_dir, patch
+                )
+                step.detail["url"] = pull.url
+        except LeaseLostError:
+            raise
+        except (PublishError, RuntimeError) as error:
+            message = str(error)[:2_000]
+            return Result(
+                "review_required",
+                f"{verified} The draft PR could not be opened: {message}",
+                [{"code": "publish_failed", "message": message}],
+            )
+        return Result("draft_pr_created", f"{verified} Opened a draft PR.", pull_request=pull)
 
     def _finish_check(
         self, step: Step, name: str, result: ProcessResult, check: Check, *, ok: bool
@@ -287,6 +345,8 @@ class _Run:
             "inputTokens": self.usage.input_tokens,
             "outputTokens": self.usage.output_tokens,
             "costUsd": self.usage.cost_usd,
+            "prUrl": result.pull_request.url if result.pull_request else None,
+            "prNumber": result.pull_request.number if result.pull_request else None,
         }
         return {**body, **{key: value for key, value in optional.items() if value is not None}}
 
@@ -306,13 +366,14 @@ def process_run(
     config: WorkerConfig,
     runner: Runner,
     sandbox: Sandbox,
+    publisher: Publisher | None = None,
 ) -> str | None:
     """Processes one claimed run and returns its final state, or None if the lease was lost."""
     run_id: str = claim["run"]["id"]
     base_commit = co.head_commit(config.target_repo_path)
     lease = config.lease_seconds
     with Heartbeat(lambda: client.heartbeat(run_id, lease), lease / 3) as heartbeat:
-        run = _Run(claim, client, config, runner, sandbox, lambda: heartbeat.lost)
+        run = _Run(claim, client, config, runner, sandbox, lambda: heartbeat.lost, publisher)
         try:
             try:
                 result = run.execute(base_commit)
@@ -326,7 +387,7 @@ def process_run(
             try:
                 client.complete(run_id, run.completion(result, base_commit))
             except LeaseLostError as error:
-                if result.state != "review_required":
+                if result.state not in ("review_required", "draft_pr_created"):
                     raise
                 # 409 also means the server refused the success claim. If the lease is
                 # really gone, this second attempt is refused too.
