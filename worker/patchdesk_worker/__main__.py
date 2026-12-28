@@ -8,15 +8,37 @@ import sys
 import time
 
 from .checkout import head_commit
+from .claude_runner import ClaudeRunner
 from .config import ConfigError, WorkerConfig
 from .github import GitHubPublisher
 from .jobs import ApiError, PatchDeskClient
 from .pipeline import process_run
-from .runner import create_runner
+from .runner import FixtureRunner, Runner
 from .sandbox import DockerSandbox
 
 POLL_SECONDS = 3
 log = logging.getLogger("patchdesk_worker")
+
+
+def create_runner(config: WorkerConfig, sandbox: DockerSandbox) -> Runner:
+    """Never falls back from one runner to the other."""
+    if config.runner == "fixture":
+        if config.fixture_bug is None:
+            raise ConfigError("PATCHDESK_RUNNER=fixture needs PATCHDESK_FIXTURE_BUG")
+        return FixtureRunner(config.fixture_bug)
+    if config.anthropic_api_key is None or config.mcp_token is None:
+        raise ConfigError(
+            "PATCHDESK_RUNNER=claude needs ANTHROPIC_API_KEY and PATCHDESK_MCP_TOKEN. "
+            "Set PATCHDESK_RUNNER=fixture to use the labeled fixture runner instead."
+        )
+    return ClaudeRunner(
+        image=config.agent_image,
+        model=config.agent_model,
+        api_key=config.anthropic_api_key,
+        mcp_token=config.mcp_token,
+        patchdesk_url=config.api_url,
+        sandbox=sandbox,
+    )
 
 
 def create_publisher(config: WorkerConfig) -> GitHubPublisher | None:
@@ -34,14 +56,14 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
         config = WorkerConfig.from_env()
-        runner = create_runner(config)
+        sandbox = DockerSandbox(config.sandbox_image, config.command_timeout_seconds)
+        runner = create_runner(config, sandbox)
         head_commit(config.target_repo_path)
         publisher = create_publisher(config)
     except (ConfigError, RuntimeError, ValueError) as error:
         log.error("cannot start: %s", error)
         return 2
     client = PatchDeskClient(config.api_url, config.worker_token, config.worker_id)
-    sandbox = DockerSandbox(config.sandbox_image, config.command_timeout_seconds)
     log.info("worker %s polling %s (runner: %s)", config.worker_id, config.api_url, runner.name)
     try:
         while True:

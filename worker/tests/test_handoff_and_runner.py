@@ -8,9 +8,12 @@ from typing import Any
 import pytest
 
 from patchdesk_worker import checkout as co
+from patchdesk_worker.__main__ import create_runner
+from patchdesk_worker.claude_runner import ClaudeRunner
 from patchdesk_worker.config import ConfigError, WorkerConfig
 from patchdesk_worker.handoff import HandoffError, parse_handoff
-from patchdesk_worker.runner import FixtureRunner, create_runner
+from patchdesk_worker.runner import FixtureRunner
+from patchdesk_worker.sandbox import DockerSandbox
 
 from .conftest import RUN_ID, TEST_FILE, TEST_NAME, TICKET_ID
 
@@ -62,13 +65,21 @@ def test_missing_or_malformed_handoff(raw: str | None) -> None:
         parse_handoff(raw, TICKET_ID)
 
 
-def test_claude_runner_is_refused_and_never_swapped_for_the_fixture(config: WorkerConfig) -> None:
-    with pytest.raises(ConfigError, match="not implemented"):
-        create_runner(replace(config, runner="claude", fixture_bug="B1"))
+def test_claude_runner_needs_credentials_and_is_never_swapped_for_the_fixture(
+    config: WorkerConfig,
+) -> None:
+    box = DockerSandbox("image")
+    claude = replace(config, runner="claude", fixture_bug="B1")
+    with pytest.raises(ConfigError, match="ANTHROPIC_API_KEY"):
+        create_runner(claude, box)
+    with pytest.raises(ConfigError, match="ANTHROPIC_API_KEY"):
+        create_runner(replace(claude, anthropic_api_key="k"), box)
+    ready = replace(claude, anthropic_api_key="k", mcp_token="t")
+    assert isinstance(create_runner(ready, box), ClaudeRunner)
     with pytest.raises(ConfigError, match="PATCHDESK_FIXTURE_BUG"):
-        create_runner(replace(config, fixture_bug=None))
+        create_runner(replace(config, fixture_bug=None), box)
     with pytest.raises(ConfigError, match="unknown"):
-        create_runner(replace(config, fixture_bug="B99"))
+        create_runner(replace(config, fixture_bug="B99"), box)
 
 
 def test_fixture_runner_is_labeled_and_writes_a_valid_handoff(

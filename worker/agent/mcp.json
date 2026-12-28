@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "patchdesk": {
+      "command": "node",
+      "args": [
+        "/opt/patchdesk/mcp-server/node_modules/tsx/dist/cli.mjs",
+        "/opt/patchdesk/mcp-server/src/index.ts"
+      ],
+      "env": {
+        "PATCHDESK_API_URL": "http://gateway:8081",
+        "PATCHDESK_MCP_TOKEN": "held-by-the-gateway"
+      }
+    }
+  }
+}

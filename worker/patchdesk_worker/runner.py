@@ -1,7 +1,7 @@
 """Runners produce a change and a handoff in the checkout. They never decide whether it worked.
 
 `fixture` replays a seeded bug's answer key and is always labeled as a fixture.
-`claude` (Claude Code in a container) is planned and refused until it exists.
+`claude` runs Claude Code in a container; see claude_runner.py.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from .checkout import Checkout, apply_patch
-from .config import REPO_ROOT, ConfigError, WorkerConfig
+from .config import REPO_ROOT, ConfigError
 
 ANSWER_KEY = REPO_ROOT / "evals" / "seeded-bugs"
 #: PATCHDESK_FIXTURE_BUG value that exercises the needs_information path.
@@ -26,6 +26,13 @@ class RunnerResult:
     input_tokens: int | None = None
     output_tokens: int | None = None
     cost_usd: float | None = None
+    #: The reviewer's own verdict, when one ran. Required for a draft PR.
+    reviewer_verdict: str | None = None
+    #: (code, message) when the runner hit a limit or crashed. Its handoff is then ignored.
+    failure: tuple[str, str] | None = None
+    #: (kind, name, content, content type)
+    artifacts: list[tuple[str, str, str, str]] = field(default_factory=list)
+    detail: dict[str, Any] = field(default_factory=dict)
 
 
 class Runner(Protocol):
@@ -102,14 +109,3 @@ class FixtureRunner:
         }
         path = checkout.path / ".patchdesk" / "handoff.json"
         path.write_text(json.dumps(handoff, indent=2), encoding="utf8")
-
-
-def create_runner(config: WorkerConfig) -> Runner:
-    if config.runner == "fixture":
-        if config.fixture_bug is None:
-            raise ConfigError("PATCHDESK_RUNNER=fixture needs PATCHDESK_FIXTURE_BUG")
-        return FixtureRunner(config.fixture_bug)
-    raise ConfigError(
-        "PATCHDESK_RUNNER=claude is not implemented yet. Set PATCHDESK_RUNNER=fixture "
-        "to use the labeled fixture runner."
-    )

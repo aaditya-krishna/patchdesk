@@ -33,6 +33,8 @@ class MockRunner:
     """MOCK runner: applies the given changes and writes the given handoff."""
 
     name = "mock-runner"
+    failure: tuple[str, str] | None = None
+    reviewer_verdict: str | None = None
 
     def __init__(self, *changes: Change, handoff_body: dict[str, Any] | None = None) -> None:
         self.changes = changes
@@ -44,7 +46,15 @@ class MockRunner:
         if self.handoff_body:
             path = checkout.path / ".patchdesk" / "handoff.json"
             path.write_text(json.dumps(self.handoff_body))
-        return RunnerResult(model_ids=["mock-model"], input_tokens=5, output_tokens=7)
+        review = self.handoff_body.get("review") or {}
+        return RunnerResult(
+            model_ids=["mock-model"],
+            input_tokens=5,
+            output_tokens=7,
+            reviewer_verdict=self.reviewer_verdict or review.get("verdict"),
+            failure=self.failure,
+            artifacts=[("transcript", "mock.jsonl", "mock transcript", "text/plain")],
+        )
 
 
 class MockSandbox:
@@ -277,6 +287,31 @@ def test_no_pr_without_an_approving_reviewer(
     state = pipeline.process_run(claim, client, config, runner, MockSandbox(), publisher)
     assert state == "review_required"
     assert publisher.requests == []
+
+
+def test_agent_cannot_misreport_the_reviewer(
+    claim: dict[str, Any], client: MockClient, config: WorkerConfig
+) -> None:
+    publisher = MockPublisher()
+    runner = MockRunner(write_fix, write_test, handoff_body=APPROVED)
+    runner.reviewer_verdict = "changes_requested"
+    state = pipeline.process_run(claim, client, config, runner, MockSandbox(), publisher)
+    assert state == "review_required"
+    assert publisher.requests == []
+
+
+def test_run_that_hit_a_limit_fails_whatever_its_handoff_says(
+    claim: dict[str, Any], client: MockClient, config: WorkerConfig
+) -> None:
+    sandbox = MockSandbox()
+    runner = MockRunner(write_fix, write_test, handoff_body=APPROVED)
+    runner.failure = ("token_budget", "the run used up its token budget")
+    assert pipeline.process_run(claim, client, config, runner, sandbox) == "failed"
+    [completion] = client.completions
+    assert completion["errors"][0]["code"] == "token_budget"
+    assert completion["inputTokens"] == 5
+    assert "transcript/mock.jsonl" in client.artifacts
+    assert sandbox.seen == []
 
 
 def test_fixture_runs_never_open_a_pr(

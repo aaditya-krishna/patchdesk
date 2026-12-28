@@ -1,0 +1,10 @@
+# Only what the agent image needs. In particular, never .env or evals/ (the answer key).
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!packages/shared
+!mcp-server
+!worker/agent/gateway.mjs
+!worker/agent/mcp.json
+**/node_modules

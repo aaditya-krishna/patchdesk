@@ -9,6 +9,7 @@ inheriting the worker's environment.
 
 from __future__ import annotations
 
+import os
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -40,6 +41,8 @@ class ContainerSpec:
     read_only_mounts: dict[Path, str] = field(default_factory=dict)
     writable_mounts: dict[Path, str] = field(default_factory=dict)
     name_prefix: str = "patchdesk"
+    #: Joins this Docker network instead of the default one. Ignored without `network`.
+    network_name: str | None = None
 
 
 def docker_args(spec: ContainerSpec, name: str) -> list[str]:
@@ -68,6 +71,8 @@ def docker_args(spec: ContainerSpec, name: str) -> list[str]:
     ]
     if not spec.network:
         args += ["--network", "none"]
+    elif spec.network_name:
+        args += ["--network", spec.network_name]
     for host_path, container_path in spec.read_only_mounts.items():
         args += ["-v", f"{host_path}:{container_path}:ro"]
     for host_path, container_path in spec.writable_mounts.items():
@@ -81,28 +86,21 @@ def docker_args(spec: ContainerSpec, name: str) -> list[str]:
 def run_container(spec: ContainerSpec) -> process.ProcessResult:
     """Runs a container to completion. On timeout the container is killed, not left running."""
     name = f"{spec.name_prefix}-{uuid.uuid4().hex[:12]}"
-    env = {"PATH": _path_env(), **spec.env}
+    env = dict(spec.env)
     result = process.run(
         docker_args(spec, name),
         timeout_seconds=spec.limits.timeout_seconds,
-        env=_with_system_env(env),
+        env=docker_environment(env),
     )
     if result.timed_out:
         process.run(["docker", "kill", name], timeout_seconds=30)
     return result
 
 
-def _path_env() -> str:
-    import os
-
-    return os.environ.get("PATH", "")
-
-
-def _with_system_env(env: dict[str, str]) -> dict[str, str]:
+def docker_environment(env: dict[str, str]) -> dict[str, str]:
     """The docker CLI itself needs a few host variables (Windows profile paths, docker config)."""
-    import os
-
     keep = (
+        "PATH",
         "SYSTEMROOT",
         "USERPROFILE",
         "APPDATA",

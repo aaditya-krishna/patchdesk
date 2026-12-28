@@ -4,22 +4,22 @@ Status as of M4 (2026-10-14). Sections marked _planned_ describe design, not run
 
 ## Components
 
-| Component                                             | Location                                  | Status                                                                     |
-| ----------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------- |
-| Dashboard and REST API (Next.js 16 App Router)        | `apps/web`                                | working                                                                    |
-| PostgreSQL 17 + pgvector 0.8.7 (Docker Compose)       | `docker-compose.yml`                      | working                                                                    |
-| Ticket services and lifecycle                         | `apps/web/lib/services/tickets.ts`        | working                                                                    |
-| Fixture triage adapter                                | `apps/web/lib/services/triage/fixture.ts` | fixture                                                                    |
-| Claude triage adapter                                 | `apps/web/lib/llm/claude-triage.ts`       | working in tests with mocks; **real API call unverified** (no credentials) |
-| Knowledge ingestion and chunking                      | `apps/web/lib/knowledge`                  | working                                                                    |
-| Local embeddings (transformers.js)                    | `apps/web/lib/embeddings/local.ts`        | working                                                                    |
-| Fixture embeddings (tests only)                       | `apps/web/lib/embeddings/fixture.ts`      | fixture                                                                    |
-| Keyword (tsvector) and semantic (pgvector) retrievers | `apps/web/lib/services/retrieval.ts`      | working                                                                    |
-| Eval runner                                           | `evals/`                                  | working                                                                    |
-| MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                 | see below                                                                  |
-| Worker: job loop, sandbox, independent verification   | `worker/`                                 | working with the labeled fixture runner                                    |
-| Worker: draft PRs                                     | `worker/patchdesk_worker/github.py`       | tested against a mock GitHub only; no real PR opened yet                   |
-| Worker: Claude Code runner                            | `worker/`                                 | planned (M6)                                                               |
+| Component                                             | Location                                                    | Status                                                                     |
+| ----------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Dashboard and REST API (Next.js 16 App Router)        | `apps/web`                                                  | working                                                                    |
+| PostgreSQL 17 + pgvector 0.8.7 (Docker Compose)       | `docker-compose.yml`                                        | working                                                                    |
+| Ticket services and lifecycle                         | `apps/web/lib/services/tickets.ts`                          | working                                                                    |
+| Fixture triage adapter                                | `apps/web/lib/services/triage/fixture.ts`                   | fixture                                                                    |
+| Claude triage adapter                                 | `apps/web/lib/llm/claude-triage.ts`                         | working in tests with mocks; **real API call unverified** (no credentials) |
+| Knowledge ingestion and chunking                      | `apps/web/lib/knowledge`                                    | working                                                                    |
+| Local embeddings (transformers.js)                    | `apps/web/lib/embeddings/local.ts`                          | working                                                                    |
+| Fixture embeddings (tests only)                       | `apps/web/lib/embeddings/fixture.ts`                        | fixture                                                                    |
+| Keyword (tsvector) and semantic (pgvector) retrievers | `apps/web/lib/services/retrieval.ts`                        | working                                                                    |
+| Eval runner                                           | `evals/`                                                    | working                                                                    |
+| MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                                   | see below                                                                  |
+| Worker: job loop, sandbox, independent verification   | `worker/`                                                   | working with the labeled fixture runner                                    |
+| Worker: draft PRs                                     | `worker/patchdesk_worker/github.py`                         | tested against a mock GitHub only; no real PR opened yet                   |
+| Worker: Claude Code runner                            | `worker/patchdesk_worker/claude_runner.py`, `worker/agent/` | works with the real CLI and a mock model; no real model run yet            |
 
 ## Triage flow
 
@@ -78,3 +78,26 @@ Checks run in containers with no network, a read-only checkout, resource limits,
 - The same change always produces the same commit, so a retry reuses its branch and PR. If the branch holds different content or the PR was closed, it stops and reports that.
 - The token goes to Git through the environment, not the command line or `.git/config`, and is removed from error messages.
 - **Data sent to GitHub:** the ticket ID and title, the run ID, the agent's summary, reproduction steps and concerns, the changed files, and the check results. The ticket body is not sent, but the agent's text may quote it. Anyone who can read the demo repository can read all of this.
+
+## Claude Code runner
+
+Each run gets three things, all removed afterwards:
+
+- **An internal Docker network** with no route to the internet or the host.
+- **A gateway container** (`worker/agent/gateway.mjs`) that holds the Anthropic key and the PatchDesk token and adds them to requests. It allows only Claude message calls for the configured model, and read-only PatchDesk calls for this run's ticket, resolved-ticket search, and run results.
+- **The agent container**, which runs Claude Code and can reach only the gateway. It holds placeholder credentials.
+
+The tool permissions are fixed in code, so ticket text cannot widen them. Shell commands are allowed because the container is the boundary, and the worker re-verifies the result elsewhere.
+
+| Limit                                           | Default    | Enforced by                                      |
+| ----------------------------------------------- | ---------- | ------------------------------------------------ |
+| Tokens (uncached input + cache writes + output) | 200,000    | Gateway, outside the agent's reach               |
+| Time                                            | 15 minutes | `timeout` in the container, and the worker       |
+| Cost                                            | $3         | Claude Code's own estimate, inside the container |
+| Turns                                           | 60         | Claude Code, inside the container                |
+
+Cache reads are recorded but do not count toward the token limit. The last request before a limit can overshoot it. Reaching any limit fails the run, whatever its handoff says. Token counts and model IDs come from the gateway; cost and subagent usage come from Claude Code.
+
+**Data sent to Anthropic during a run:** the ticket title and body, triage result, retrieved excerpts, any target repository file the agent reads, and command output.
+
+**Known limits:** the reviewer's verdict comes from output produced inside the agent container, so it is a quality check, not a security control. The install step has internet access but runs before the agent and without credentials.

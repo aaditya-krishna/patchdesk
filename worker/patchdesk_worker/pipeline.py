@@ -170,6 +170,11 @@ class _Run:
 
         with self.step("investigate", f"Investigation ({self.runner.name})") as step:
             self.usage = self.runner.run(checkout, self.context)
+            step.detail.update(self.usage.detail)
+            for artifact in self.usage.artifacts:
+                self.upload(*artifact)
+            if self.usage.failure is not None:
+                raise RunFailedError(*self.usage.failure)
             handoff = self._read_handoff(checkout)
             step.detail["claimedOutcome"] = handoff.outcome
 
@@ -286,8 +291,9 @@ class _Run:
         blocked = None
         if self.runner.name.startswith("fixture"):
             blocked = "fixture runs never open one"
-        elif handoff.review_verdict != "approve":
-            blocked = f"the reviewer's verdict was {handoff.review_verdict or 'not recorded'}"
+        elif self.usage.reviewer_verdict != "approve" or handoff.review_verdict != "approve":
+            verdict = self.usage.reviewer_verdict or "not recorded"
+            blocked = f"the reviewer's verdict was {verdict}"
         elif publisher is None:
             blocked = "GitHub is not configured"
         if blocked is not None or publisher is None:

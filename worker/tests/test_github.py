@@ -338,14 +338,22 @@ def test_publisher_needs_both_settings(config: WorkerConfig) -> None:
 def test_no_merge_call_exists_in_the_codebase() -> None:
     pattern = re.compile(
         r"/merge\b|/merges\b|mergePullRequest|enablePullRequestAutoMerge|markPullRequestReady"
-        r"|gh pr merge|--force\b"
+        # `docker rm --force` removes a container; any other --force could be a force-push.
+        r"|gh pr merge|(?<!\"rm\", \")--force\b|--force-with-lease"
     )
-    folders = ["worker/patchdesk_worker", "apps/web/app", "apps/web/lib", "mcp-server/src"]
+    folders = [
+        "worker/patchdesk_worker",
+        "worker/agent",
+        "apps/web/app",
+        "apps/web/lib",
+        "mcp-server/src",
+    ]
     files = [
         path
         for folder in folders
         for path in (REPO_ROOT / folder).rglob("*")
-        if path.suffix in (".py", ".ts", ".tsx") and "generated" not in path.parts
+        if path.suffix in (".py", ".mjs", ".ts", ".tsx") and "generated" not in path.parts
     ]
     assert len(files) > 30
+    assert pattern.search('["push", "--force"]') and not pattern.search('["rm", "--force", x]')
     assert [str(p) for p in files if pattern.search(p.read_text(encoding="utf8"))] == []

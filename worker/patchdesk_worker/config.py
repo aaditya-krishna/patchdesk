@@ -46,8 +46,10 @@ class WorkerConfig:
     runner: str
     sandbox_image: str
     agent_image: str
-    #: Credential handed to the agent container (model access only). Never a GitHub token.
-    agent_credential_env: dict[str, str]
+    agent_model: str
+    #: Given only to the gateway container, never to the agent container.
+    anthropic_api_key: str | None
+    mcp_token: str | None
     github_token: str | None
     github_repo: str | None
     fixture_bug: str | None
@@ -70,11 +72,6 @@ class WorkerConfig:
         runner = values.get("PATCHDESK_RUNNER", "claude").strip()
         if runner not in {"claude", "fixture"}:
             raise ConfigError("PATCHDESK_RUNNER must be 'claude' or 'fixture'")
-        credential = {
-            key: values[key]
-            for key in ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")
-            if values.get(key, "").strip()
-        }
         return WorkerConfig(
             api_url=values.get("PATCHDESK_API_URL", "http://localhost:3000").rstrip("/"),
             worker_token=token,
@@ -86,7 +83,9 @@ class WorkerConfig:
             runner=runner,
             sandbox_image=values.get("PATCHDESK_SANDBOX_IMAGE", "node:24-bookworm-slim"),
             agent_image=values.get("PATCHDESK_AGENT_IMAGE", "patchdesk-agent:local"),
-            agent_credential_env=credential,
+            agent_model=values.get("PATCHDESK_AGENT_MODEL", "claude-opus-5-5"),
+            anthropic_api_key=values.get("ANTHROPIC_API_KEY", "").strip() or None,
+            mcp_token=values.get("PATCHDESK_MCP_TOKEN", "").strip() or None,
             github_token=values.get("PATCHDESK_GITHUB_TOKEN") or None,
             github_repo=values.get("PATCHDESK_GITHUB_REPO") or None,
             fixture_bug=values.get("PATCHDESK_FIXTURE_BUG") or None,
