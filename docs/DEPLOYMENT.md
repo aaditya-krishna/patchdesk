@@ -203,7 +203,7 @@ sudo useradd --system --create-home --home-dir /srv/patchdesk --shell /usr/sbin/
 sudo usermod -aG docker patchdesk
 sudo install -d -o patchdesk -g patchdesk /srv/patchdesk/app /srv/patchdesk/runs
 sudo -u patchdesk tar -xzf /tmp/patchdesk.tar.gz -C /srv/patchdesk/app
-sudo -u patchdesk git clone https://github.com/OWNER/patchdesk-demo-target.git /srv/patchdesk/patchdesk-demo-target
+sudo -u patchdesk git clone https://github.com/OWNER/patchdesk-demo-target.git /srv/patchdesk/target
 sudo docker build -f /srv/patchdesk/app/worker/agent/Dockerfile -t patchdesk-agent:local /srv/patchdesk/app
 sudo docker pull node:24-bookworm-slim
 ```
@@ -224,7 +224,7 @@ PATCHDESK_WORKER_TOKEN=
 PATCHDESK_MCP_TOKEN=
 PATCHDESK_RUNNER=claude
 ANTHROPIC_API_KEY=
-PATCHDESK_TARGET_REPO_PATH=/srv/patchdesk/patchdesk-demo-target
+PATCHDESK_TARGET_REPO_PATH=/srv/patchdesk/target
 PATCHDESK_RUNS_DIR=/srv/patchdesk/runs
 PATCHDESK_GITHUB_REPO=OWNER/patchdesk-demo-target
 PATCHDESK_GITHUB_TOKEN=
@@ -271,7 +271,7 @@ This will be the first time these parts work together with a real model and a re
 
 - **Dashboard:** set `IMAGE` for the new commit, build, and push. If there are new migrations, back up first (`gcloud sql backups create --instance="$INSTANCE"`) and run `pnpm db:deploy` through the tunnel. Then run `gcloud run services update patchdesk --region="$REGION" --image="$IMAGE"`. Migrations must also work with the version that is still running.
 - **Worker:** wait until no run is active, then `sudo systemctl stop patchdesk-worker`. Replace the code, rebuild the agent image, and start the service. If a run is interrupted, its lease expires and it is queued again, with at most two attempts.
-- **Target repository:** the worker uses its local copy. After changes on GitHub, run `sudo -u patchdesk git -C /srv/patchdesk/patchdesk-demo-target pull --ff-only`.
+- **Target repository:** the worker uses its local copy. After changes on GitHub, run `sudo -u patchdesk git -C /srv/patchdesk/target pull --ff-only`.
 - **Secrets:** add a version with `gcloud secrets versions add`, then point the service at the new version number with `--update-secrets`. Change the worker and MCP tokens in both places; between the two changes the worker is refused and stops, so start it again afterwards.
 
 ## Undoing a change

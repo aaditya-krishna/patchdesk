@@ -19,7 +19,11 @@ function repoFiles(): string[] {
 
 describe("target repository location", () => {
   it("is never hardcoded: no file contains an absolute path to the demo target", () => {
-    const pattern = /([A-Za-z]:[\\/]|\/(home|Users)\/)[^"'`\s]*patchdesk-demo-target/;
+    // A drive letter stands alone, unlike the "s:/" in https:// links.
+    const pattern = /((?<![A-Za-z])[A-Za-z]:[\\/]|\/(home|Users)\/)[^"'`\s]*patchdesk-demo-target/;
+    const name = "patchdesk-demo" + "-target";
+    expect(pattern.test(`C:\\code\\${name}`) && pattern.test(`/home/dev/${name}`)).toBe(true);
+    expect(pattern.test(`https://github.com/owner/${name}`)).toBe(false);
     const offenders = repoFiles().filter((file) => {
       const full = path.join(repoRoot, file);
       if (!fs.existsSync(full) || fs.statSync(full).size > 1_000_000) {

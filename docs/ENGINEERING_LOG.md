@@ -183,3 +183,85 @@ One entry per milestone: what was delegated to the coding agent, what was writte
 **Follow-ups:**
 
 - Owner: create `patchdesk-demo-target` on GitHub and push it, so its CI runs (closes AC-5.1). M6 also needs it for draft PRs.
+
+---
+
+## 2026-12-28 — M6: Agent pipeline (in progress)
+
+**Status:** the whole path is built and runs end to end with stand-ins. It has **never** run with a real Claude model or a real GitHub repository, so M6 is not complete. 7 of 15 criteria are met; see `docs/ACCEPTANCE_CRITERIA.md`.
+
+**Delegated to Claude Code:** approvals and run leasing, the internal worker API, the run panel, the `get_run_results` tool, the Python worker (job loop, checkouts, sandbox, verification, draft PRs), the Claude Code runner with its gateway, and all tests.
+
+**Written manually:** nothing. The owner set the order of work and approved the runner's boundary and limits before it was built: the agent reaches only the Anthropic API and read-only PatchDesk tools, with 15 minutes, 200,000 tokens, and about $3 per run (D3, D4).
+
+**Verification (actual results):**
+
+| Check                                       | Result                                                                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Vitest                                      | 228 passed                                                                                                                |
+| Worker tests on Windows                     | 133 passed, 4 skipped; with real containers, 135 passed, 2 skipped (a Linux-only test, and one that needs symlink rights) |
+| Worker tests on Linux, with real containers | 137 passed. Run in a Linux container with its own Docker engine, not on a separate machine                                |
+| Playwright                                  | 3 passed, including approval with the real worker and the **fixture** runner                                              |
+| Live runs, **fixture** runner               | Seeded bugs B1–B6 ended in `review_required`; the unreproducible case in `needs_information`                              |
+| Real Claude Code CLI, **mock** model        | A scripted fix passed verification; a run over its token budget failed                                                    |
+
+- **Not verified:** a real model run, a real draft PR, a retry against real GitHub, the seeded prompt-injection ticket (AC-6.14), and real subagent latency and cost (AC-6.9).
+- The fixture runner replays the answer key. Its results show that the pipeline works, and nothing about whether an agent can fix bugs.
+
+**Mistakes caught:**
+
+1. **The agent could reach the Linux host.** `docker network create --internal` still gives the host an address on that network, so the agent could call any host service listening on all interfaces. The first isolation test missed it, because it tried the host only by name. The network now uses the `isolated` gateway mode. Docker 26 ignores that option silently, so the worker requires version 28. With the option removed, the new test fails.
+2. **Nothing worked on Linux at first.** Containers ran as user 1000, but the checkout belonged to the worker's user, so the dependency install failed. Docker Desktop hides this. Containers now run as the worker's user, and the worker refuses to run as root.
+3. The reviewer's verdict was lost, because Claude Code runs subagents in the background by default. That is now turned off for runs.
+4. The pinned CLI (2.1.346) has no price for `claude-opus-5-6`, so its cost limit would have been a guess. The default is `claude-opus-5-5`, and an unknown cost is recorded as unknown.
+5. Old run directories could not be deleted on Windows. The first explanation (files briefly in use) was wrong, and so was the retry built on it. The causes were paths over 260 characters and symlinks created by Linux containers.
+6. An end-to-end test still expected `triaged`. Bug tickets now move on to `awaiting_approval`.
+
+**Decisions and tradeoffs:**
+
+- The worker trusts nothing from the agent's checkout. It reads the change through its own copy of the Git data, then repeats every check in a clean clone without network access.
+- Credentials and the token budget live in a gateway container, because the agent can run shell commands and could bypass a limit in its own container.
+- The Claude runner is never replaced by the fixture runner. Without credentials, the worker refuses to start.
+- **Known limits:** the regression test is written by the agent and could forge its own result. The reviewer's verdict also comes from inside the agent's container. The full suite, the stored diff, and human review cover both.
+
+**Follow-ups:**
+
+- Owner: add `ANTHROPIC_API_KEY`, then do the first real run on B3. Create the public `patchdesk-demo-target` repository and its token, then open the first real draft PR.
+- AC-6.4 is still open. Tests cover 401 for a wrong token, and the service rejecting illegal changes. No test yet checks the 409 response from the endpoint itself.
+- `docs/ARCHITECTURE.md` still says "Status as of M4" at the top, and its skill and subagent table needs an update after the first real run.
+- Finished run directories are never cleaned up.
+
+---
+
+## 2026-12-28 — M7: CI and deployment guide (in progress)
+
+Started before M6 was complete, at the owner's request, because it needs no credentials. **CI has never run on GitHub**, and **nothing is deployed**.
+
+**Delegated to Claude Code:** `ci.yml` (lint and typecheck, Vitest and migrations, worker, Playwright, secret scan and workflow lint), `evals.yml` (dev split only), a check that `.env.example` lists every variable, `docs/DEPLOYMENT.md`, and a production image for the dashboard.
+
+**Written manually:** nothing. The owner approved moving the worker from Cloud Run to a VM in `CLAUDE.md`.
+
+**Verification (actual results):**
+
+- Every CI job's commands passed in local Linux containers. `gitleaks` found nothing in 30 commits, and `actionlint` passed. `pnpm db:check` passes normally and fails when the schema and migrations differ.
+- The dashboard image ran locally in production mode with a database socket and no internet: access checks, both service tokens, and semantic search worked, and fixture mode was refused.
+- The worker's service file and start command were checked in a Debian 13 container.
+- **Not verified:** any workflow on GitHub, any `gcloud` command, real GitHub sign-in, held-out evals (AC-7.1), and comparisons (AC-7.2).
+
+**Mistakes caught:**
+
+1. The plan put the worker on Cloud Run, which does not support the privileged containers that a Docker engine needs. The guide uses a Compute Engine VM.
+2. With `AUTH_TRUST_HOST`, which the Auth.js documentation recommends, the return from GitHub was handled as `https://localhost`. The deployment needs `AUTH_URL`.
+3. An integration test downloaded an embedding model and timed out on a clean machine. Those tests now use keyword search.
+4. A local rehearsal hung for over an hour, probably on a hidden Corepack download prompt. The prompt is off, and later rehearsals had time limits and visible logs.
+5. **The deployment guide was committed with a failing test** (`71e5497`), because only lint and one test were run first. The test for hardcoded paths read the `s:/` in a `https://` link as a Windows drive. The pattern is fixed. The lesson: run the full suite for documentation changes too, because some tests read the documentation.
+
+**Decisions and tradeoffs:**
+
+- Third-party actions are pinned to commit hashes, and `ci.yml` uses no secrets, because pull requests run untrusted code.
+- The evals workflow never runs the held-out split.
+
+**Follow-ups:**
+
+- Owner: create a GitHub repository for PatchDesk, so that CI runs (AC-7.3), and review the deployment guide (AC-7.4).
+- The dashboard image is not built in CI.

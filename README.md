@@ -2,7 +2,7 @@
 
 Turns a support ticket into an evidence-backed investigation and, for suitable bugs, a tested **draft** pull request that a developer reviews. PatchDesk never merges.
 
-Status: milestone 5 of 7 (tickets, retrieval, triage with a labeled fixture adapter, a read-only MCP server, the `resolve-ticket` skill and subagents, and a demo target repository with six verified seeded bugs; the Claude triage adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
+Status: milestone 6 of 7 in progress: the agent pipeline works with a fixture runner and a mock model, but has never run with a real model or opened a real pull request. Milestones 1 to 5 are done (tickets, retrieval, triage with a labeled fixture adapter, a read-only MCP server, the `resolve-ticket` skill and subagents, and a demo target repository with six verified seeded bugs; the Claude triage adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
 
 ## Local setup
 

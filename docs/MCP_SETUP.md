@@ -4,11 +4,11 @@ A real MCP server built on the official TypeScript SDK (`@modelcontextprotocol/s
 
 ## Tools
 
-| Tool                      | Arguments                                          | Returns                                                                                            | Backed by                   | Status                                                            |
-| ------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------- |
-| `get_ticket`              | `ticket_id` (UUID)                                 | Report, status, triage (category, summary, acceptance criteria, missing information, evidence IDs) | `GET /api/tickets/{id}`     | working                                                           |
-| `search_resolved_tickets` | `query` (1-1,000 chars), `limit` (1-10, default 5) | Resolved tickets with stable source IDs, titles, excerpts, scores, and source references           | `GET /api/resolved-tickets` | working                                                           |
-| `get_run_results`         | `run_id` (UUID)                                    | Investigation steps and verification results                                                       | (M6)                        | **planned**: always returns an error saying runs do not exist yet |
+| Tool                      | Arguments                                          | Returns                                                                                            | Backed by                   | Status                                                   |
+| ------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------- |
+| `get_ticket`              | `ticket_id` (UUID)                                 | Report, status, triage (category, summary, acceptance criteria, missing information, evidence IDs) | `GET /api/tickets/{id}`     | working                                                  |
+| `search_resolved_tickets` | `query` (1-1,000 chars), `limit` (1-10, default 5) | Resolved tickets with stable source IDs, titles, excerpts, scores, and source references           | `GET /api/resolved-tickets` | working                                                  |
+| `get_run_results`         | `run_id` (UUID)                                    | Investigation steps and verification results                                                       | `GET /api/runs/{id}`        | tested with a mock API; not yet called in a real session |
 
 All three are annotated `readOnlyHint: true`, `destructiveHint: false`. No tool exposes SQL, file access, shell execution, or writes (checked by `mcp-server/tests/tools.test.ts`). The reporter field is not returned to the agent.
 
