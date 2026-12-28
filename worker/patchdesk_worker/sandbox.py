@@ -36,7 +36,9 @@ class ContainerSpec:
     limits: Limits = field(default_factory=Limits)
     #: Explicit environment for the container. Nothing else is passed through.
     env: dict[str, str] = field(default_factory=dict)
+    workdir_read_only: bool = False
     read_only_mounts: dict[Path, str] = field(default_factory=dict)
+    writable_mounts: dict[Path, str] = field(default_factory=dict)
     name_prefix: str = "patchdesk"
 
 
@@ -60,7 +62,7 @@ def docker_args(spec: ContainerSpec, name: str) -> list[str]:
         "--user",
         "node",
         "-v",
-        f"{spec.workdir_mount}:/work",
+        f"{spec.workdir_mount}:/work{':ro' if spec.workdir_read_only else ''}",
         "-w",
         "/work",
     ]
@@ -68,6 +70,8 @@ def docker_args(spec: ContainerSpec, name: str) -> list[str]:
         args += ["--network", "none"]
     for host_path, container_path in spec.read_only_mounts.items():
         args += ["-v", f"{host_path}:{container_path}:ro"]
+    for host_path, container_path in spec.writable_mounts.items():
+        args += ["-v", f"{host_path}:{container_path}"]
     for key in sorted(spec.env):
         # Value is read from this process's environment by docker, not placed in argv.
         args += ["-e", key]
@@ -113,68 +117,91 @@ def _with_system_env(env: dict[str, str]) -> dict[str, str]:
     return {**base, **env}
 
 
-def install_dependencies(
-    checkout: Path, image: str, timeout_seconds: int = 600
-) -> process.ProcessResult:
-    """Installs the target's locked dependencies inside Linux (native binaries must match)."""
-    return run_container(
-        ContainerSpec(
-            image=image,
-            workdir_mount=checkout,
-            command=[
-                "sh",
-                "-c",
-                "corepack pnpm install --frozen-lockfile --config.confirmModulesPurge=false",
-            ],
-            network=True,
-            limits=Limits(timeout_seconds=timeout_seconds, memory="2g"),
-            env={
-                "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
-                "COREPACK_HOME": "/work/.patchdesk/corepack",
-            },
-            name_prefix="patchdesk-install",
-        )
-    )
+@dataclass(frozen=True)
+class DockerSandbox:
+    """Runs the verification commands. Every check gets a read-only checkout and no network."""
 
+    image: str
+    timeout_seconds: int = 600
 
-def run_check(
-    checkout: Path,
-    image: str,
-    name: str,
-    test_file: str | None,
-    expect_test: str | None,
-    timeout_seconds: int = 300,
-) -> process.ProcessResult:
-    """Runs one test command offline through run-check.ts; the result JSON lands in .patchdesk/."""
-    report = f".patchdesk/{name}.report.json"
-    command = [
-        "node",
-        "/patchdesk/scripts/run-check.ts",
-        "--name",
-        name,
-        "--report",
-        report,
-        "--out",
-        f".patchdesk/{name}.json",
-        "--timeout-ms",
-        str((timeout_seconds - 30) * 1000),
-        *(["--expect-test", expect_test] if expect_test else []),
-        "--",
-        "node",
-        "node_modules/vitest/vitest.mjs",
-        "run",
-        "--reporter=json",
-        f"--outputFile={report}",
-        *([test_file] if test_file else []),
-    ]
-    return run_container(
-        ContainerSpec(
-            image=image,
-            workdir_mount=checkout,
-            command=command,
-            network=False,
-            limits=Limits(timeout_seconds=timeout_seconds),
-            read_only_mounts={SCRIPTS_DIR: "/patchdesk/scripts"},
-            name_prefix="patchdesk-check",
+    def install(self, repo: Path) -> process.ProcessResult:
+        """Installs the target's locked dependencies inside Linux (native binaries must match)."""
+        # The package store stays in the container, so it is discarded with it.
+        install = (
+            "corepack pnpm install --frozen-lockfile --config.confirmModulesPurge=false"
+            " --store-dir /tmp/pnpm-store"
         )
-    )
+        return run_container(
+            ContainerSpec(
+                image=self.image,
+                workdir_mount=repo,
+                command=["sh", "-c", install],
+                network=True,
+                limits=Limits(timeout_seconds=self.timeout_seconds),
+                env={"COREPACK_ENABLE_DOWNLOAD_PROMPT": "0", "COREPACK_HOME": "/tmp/corepack"},  # noqa: S108
+                name_prefix="patchdesk-install",
+            )
+        )
+
+    def run_check(
+        self,
+        repo: Path,
+        out_dir: Path,
+        name: str,
+        test_file: str | None,
+        expect_test: str | None,
+    ) -> process.ProcessResult:
+        """Runs one test command through run-check.ts, which prints its result as JSON.
+
+        The checkout is read-only, so test code cannot alter later checks by
+        editing sources or the test runner. Only `out_dir` is writable, and
+        each check gets its own.
+        """
+        report = "/out/report.json"
+        command = [
+            "node",
+            "/patchdesk/scripts/run-check.ts",
+            "--name",
+            name,
+            "--report",
+            report,
+            "--timeout-ms",
+            str(max(self.timeout_seconds - 30, 10) * 1000),
+            *(["--expect-test", expect_test] if expect_test else []),
+            "--",
+            "node",
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "--reporter=json",
+            f"--outputFile={report}",
+            *([test_file] if test_file else []),
+        ]
+        return self._offline(
+            repo, command, "patchdesk-check", {out_dir: "/out"}, {SCRIPTS_DIR: "/patchdesk/scripts"}
+        )
+
+    def typecheck(self, repo: Path) -> process.ProcessResult:
+        tsc = ["node", "node_modules/typescript/bin/tsc", "-p", "tsconfig.json", "--noEmit"]
+        return self._offline(repo, tsc, "patchdesk-typecheck", {}, {})
+
+    def _offline(
+        self,
+        repo: Path,
+        command: list[str],
+        name_prefix: str,
+        writable: dict[Path, str],
+        read_only: dict[Path, str],
+    ) -> process.ProcessResult:
+        return run_container(
+            ContainerSpec(
+                image=self.image,
+                workdir_mount=repo,
+                workdir_read_only=True,
+                command=command,
+                network=False,
+                limits=Limits(timeout_seconds=self.timeout_seconds),
+                writable_mounts=writable,
+                read_only_mounts=read_only,
+                name_prefix=name_prefix,
+            )
+        )

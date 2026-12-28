@@ -7,6 +7,7 @@ scoped endpoints, authenticated with the worker token.
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import urllib.error
 import urllib.request
@@ -15,6 +16,8 @@ from datetime import UTC, datetime
 from typing import Any, cast
 
 REQUEST_TIMEOUT_SECONDS = 30
+
+log = logging.getLogger("patchdesk_worker")
 
 
 class ApiError(Exception):
@@ -124,8 +127,7 @@ class Heartbeat:
                 self.lost = str(error)
                 return
             except Exception as error:  # network blips: keep trying until the lease expires
-                self.lost = None if self.lost is None else self.lost
-                _ = error
+                log.warning("heartbeat failed, retrying: %s", error)
 
     def __enter__(self) -> Heartbeat:
         self._thread.start()

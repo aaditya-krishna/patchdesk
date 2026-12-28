@@ -45,8 +45,16 @@ def run(
             check=False,
         )
     except subprocess.TimeoutExpired as error:
-        stdout = error.stdout if isinstance(error.stdout, str) else (error.stdout or b"").decode()
-        stderr = error.stderr if isinstance(error.stderr, str) else (error.stderr or b"").decode()
+        stdout = (
+            error.stdout
+            if isinstance(error.stdout, str)
+            else (error.stdout or b"").decode("utf8", "replace")
+        )
+        stderr = (
+            error.stderr
+            if isinstance(error.stderr, str)
+            else (error.stderr or b"").decode("utf8", "replace")
+        )
         return ProcessResult(args, None, stdout, stderr, timed_out=True)
     except OSError as error:
         return ProcessResult(args, None, "", "", timed_out=False, start_error=str(error))

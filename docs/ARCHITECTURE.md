@@ -17,7 +17,8 @@ Status as of M4 (2026-10-14). Sections marked _planned_ describe design, not run
 | Keyword (tsvector) and semantic (pgvector) retrievers | `apps/web/lib/services/retrieval.ts`      | working                                                                    |
 | Eval runner                                           | `evals/`                                  | working                                                                    |
 | MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                 | see below                                                                  |
-| Worker, sandbox, draft PRs                            | `worker/`                                 | planned (M6)                                                               |
+| Worker: job loop, sandbox, independent verification   | `worker/`                                 | working with the labeled fixture runner                                    |
+| Worker: Claude Code runner, draft PRs                 | `worker/`                                 | planned (M6)                                                               |
 
 ## Triage flow
 
@@ -51,6 +52,19 @@ Ticket text, retrieved documents, and (later) logs are data. In the triage promp
 
 Both subagents are read-only by configuration (`tools` allowlists with no Write, Edit, or Bash; `disallowedTools` repeats that). The skill's only pre-approved command is its own check script.
 
-The skill's repeatable step (running a check and classifying it as `passed`, `failed`, or `not_run` from a parsed JSON report) lives in `scripts/run-check.ts` and has unit and subprocess tests in `apps/web/tests/unit/skill-run-check.test.ts`. The handoff format the skill writes is `HandoffSchema` in `packages/shared/src/handoff.ts`. The worker will validate it in M6 and re-check the referenced check files rather than trusting the claimed outcome.
+The skill's repeatable step (running a check and classifying it as `passed`, `failed`, or `not_run` from a parsed JSON report) lives in `scripts/run-check.ts` and has unit and subprocess tests in `apps/web/tests/unit/skill-run-check.test.ts`. The handoff format the skill writes is `HandoffSchema` in `packages/shared/src/handoff.ts`. The worker validates it, then ignores its claims and re-runs the checks itself (see below).
 
 The added latency and cost of each subagent will be measured in M6 and M7, on the same seeded bugs with and without the subagent.
+
+## Worker verification
+
+For each run the worker (`worker/patchdesk_worker/pipeline.py`):
+
+1. Clones the target at its current commit and lets the runner change that checkout.
+2. Reads the change through a private copy of the Git metadata, because settings in the runner's own `.git/config` could execute commands on the host. It rejects files outside the run's editable paths.
+3. Makes a second, clean clone that the runner never touched and installs the locked dependencies there.
+4. Runs the named regression test without the patch (it must fail) and with it (it must pass), then the full suite and typecheck.
+
+Checks run in containers with no network, a read-only checkout, resource limits, and no secrets. The install step has network access but no secrets. Any `failed` or `not_run` check ends the run in `failed`.
+
+**Known limit:** the regression test is written by the runner and runs in the same process as the test reporter, so a deliberately malicious test could forge its own result. The full suite, the stored diff, and human review are the safeguards for that.
