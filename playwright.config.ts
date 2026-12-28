@@ -1,6 +1,8 @@
 import { config as loadEnv } from "dotenv";
 import { defineConfig, devices } from "@playwright/test";
 
+import { E2E_WORKER_TOKEN } from "./e2e/worker-env";
+
 loadEnv({ quiet: true });
 
 const PORT = 3100;
@@ -28,6 +30,7 @@ export default defineConfig({
       DATABASE_URL: e2eDatabaseUrl,
       PATCHDESK_FIXTURE_MODE: "true",
       PATCHDESK_TRIAGE_ADAPTER: "fixture",
+      PATCHDESK_WORKER_TOKEN: E2E_WORKER_TOKEN,
     },
   },
 });
