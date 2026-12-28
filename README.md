@@ -41,6 +41,10 @@ Reports are saved in `evals/reports/`. The dataset (48 synthetic cases) is in `e
 
 `patchdesk-demo-target` is a separate repository. Set `PATCHDESK_TARGET_REPO_PATH` to your checkout, then run `pnpm seeded-bugs:verify` to confirm every seeded bug reproduces and its reference fix passes. The answer key is in [`evals/seeded-bugs/`](evals/seeded-bugs/README.md).
 
+## Deployment
+
+PatchDesk is not deployed. [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) has the instructions and says which parts have been tested.
+
 ## Checks
 
 ```bash
