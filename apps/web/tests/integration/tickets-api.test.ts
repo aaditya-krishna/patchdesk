@@ -49,7 +49,8 @@ describe("POST /api/tickets", () => {
     const { ticket } = TicketResponseSchema.parse(await response.json());
     expect(ticket.title).toBe(validBody.title);
     expect(ticket.createdBy).toBe("dev-user");
-    expect(ticket.status).toBe("triaged");
+    // Fixture triage classifies this as a bug, which makes it eligible for approval.
+    expect(ticket.status).toBe("awaiting_approval");
     expect(ticket.triage?.adapter).toBe("fixture");
     expect(ticket.triage?.result.category).toBe("bug");
 

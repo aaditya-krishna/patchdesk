@@ -121,6 +121,10 @@ export async function triageTicket(
       });
       if (row.status === "new") {
         await transitionTicket(id, "triaged", { db: tx });
+        // A bug is eligible for a patch investigation; the developer decides whether to approve it.
+        if (outcome.result.category === "bug") {
+          await transitionTicket(id, "awaiting_approval", { db: tx });
+        }
       }
     } else {
       await tx.ticket.update({ where: { id }, data: { triageError: outcome.error } });
