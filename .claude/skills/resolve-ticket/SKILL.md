@@ -40,7 +40,7 @@ Add or adapt one focused test that encodes the acceptance criteria. Run it with 
 ```bash
 node ${CLAUDE_SKILL_DIR}/scripts/run-check.ts --name regression-before \
   --report .patchdesk/regression-before.report.json --out .patchdesk/regression-before.json \
-  --expect-test "<regression test name>" -- npx vitest run --reporter=json \
+  --expect-test "<regression test name>" -- node node_modules/vitest/vitest.mjs run --reporter=json \
   --outputFile=.patchdesk/regression-before.report.json <test file>
 ```
 
