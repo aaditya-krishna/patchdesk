@@ -73,6 +73,38 @@ def test_install_receives_no_secrets(
     assert "model-secret" not in env.values()
 
 
+LOCKED = " ERR_PNPM_EACCES  EACCES: permission denied, rename '/work/a_tmp_8_1' -> '/work/a'"
+
+
+@pytest.mark.parametrize(
+    ("outputs", "attempts", "exit_code"),
+    [
+        ([(1, LOCKED), (0, "Done")], 2, 0),
+        ([(1, LOCKED), (1, LOCKED), (0, "Done")], 2, 1),
+        ([(1, "ERR_PNPM_OUTDATED_LOCKFILE"), (0, "Done")], 1, 1),
+        ([(0, "Done")], 1, 0),
+    ],
+)
+def test_install_is_retried_once_and_only_for_a_locked_file(
+    monkeypatch: pytest.MonkeyPatch,
+    outputs: list[tuple[int, str]],
+    attempts: int,
+    exit_code: int,
+) -> None:
+    calls = 0
+
+    def run(spec: sandbox.ContainerSpec) -> process.ProcessResult:
+        nonlocal calls
+        calls += 1
+        return make_result(*outputs[calls - 1])
+
+    monkeypatch.setattr(sandbox, "run_container", run)
+    result = sandbox.DockerSandbox("image").install(Path("repo"))
+    assert (calls, result.exit_code) == (attempts, exit_code)
+    if attempts == 2:  # the first failure stays in the log
+        assert LOCKED in result.stdout and "installing once more" in result.stdout
+
+
 def test_timed_out_container_is_killed(commands: list[tuple[list[str], dict[str, str]]]) -> None:
     sandbox.DockerSandbox("image").typecheck(Path("repo"))
     run, kill = commands[0][0], commands[1][0]

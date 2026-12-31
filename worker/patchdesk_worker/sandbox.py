@@ -10,15 +10,19 @@ inheriting the worker's environment.
 from __future__ import annotations
 
 import os
+import re
 import sys
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import process
 from .config import REPO_ROOT, ConfigError
 
 SCRIPTS_DIR = REPO_ROOT / ".claude" / "skills" / "resolve-ticket" / "scripts"
+#: On Windows, another program (such as a virus scanner) can briefly lock a new file
+#: in the mounted checkout, and pnpm then cannot rename it.
+_LOCKED_FILE = re.compile(r"\b(EACCES|EPERM|EBUSY)\b.*\brename\b")
 
 
 @dataclass(frozen=True)
@@ -145,17 +149,22 @@ class DockerSandbox:
             "corepack pnpm install --frozen-lockfile --config.confirmModulesPurge=false"
             " --store-dir /tmp/pnpm-store"
         )
-        return run_container(
-            ContainerSpec(
-                image=self.image,
-                workdir_mount=repo,
-                command=["sh", "-c", install],
-                network=True,
-                limits=Limits(timeout_seconds=self.timeout_seconds),
-                env={"COREPACK_ENABLE_DOWNLOAD_PROMPT": "0", "COREPACK_HOME": "/tmp/corepack"},  # noqa: S108
-                name_prefix="patchdesk-install",
-            )
+        spec = ContainerSpec(
+            image=self.image,
+            workdir_mount=repo,
+            command=["sh", "-c", install],
+            network=True,
+            limits=Limits(timeout_seconds=self.timeout_seconds),
+            env={"COREPACK_ENABLE_DOWNLOAD_PROMPT": "0", "COREPACK_HOME": "/tmp/corepack"},  # noqa: S108
+            name_prefix="patchdesk-install",
         )
+        first = run_container(spec)
+        if first.ok or not _LOCKED_FILE.search(first.stdout + first.stderr):
+            return first
+        # The lockfile fixes the result, so a second try cannot hide a real problem.
+        second = run_container(spec)
+        note = "\n[patchdesk] a file was locked; installing once more\n"
+        return replace(second, stdout=first.stdout + first.stderr + note + second.stdout)
 
     def run_check(
         self,
