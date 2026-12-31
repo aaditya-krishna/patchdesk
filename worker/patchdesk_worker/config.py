@@ -10,6 +10,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+#: "full" is the product. The others exist only to measure what the skill and the reviewer add.
+AGENT_VARIANTS = ("full", "no-skill", "no-reviewer")
+
+
 class ConfigError(Exception):
     """A required setting is missing or invalid."""
 
@@ -47,6 +51,7 @@ class WorkerConfig:
     sandbox_image: str
     agent_image: str
     agent_model: str
+    agent_variant: str
     #: Given only to the gateway container, never to the agent container.
     anthropic_api_key: str | None
     mcp_token: str | None
@@ -72,6 +77,9 @@ class WorkerConfig:
         runner = values.get("PATCHDESK_RUNNER", "claude").strip()
         if runner not in {"claude", "fixture"}:
             raise ConfigError("PATCHDESK_RUNNER must be 'claude' or 'fixture'")
+        variant = values.get("PATCHDESK_AGENT_VARIANT", "").strip() or "full"
+        if variant not in AGENT_VARIANTS:
+            raise ConfigError(f"PATCHDESK_AGENT_VARIANT must be one of {', '.join(AGENT_VARIANTS)}")
         return WorkerConfig(
             api_url=values.get("PATCHDESK_API_URL", "http://localhost:3000").rstrip("/"),
             worker_token=token,
@@ -84,6 +92,7 @@ class WorkerConfig:
             sandbox_image=values.get("PATCHDESK_SANDBOX_IMAGE", "node:24-bookworm-slim"),
             agent_image=values.get("PATCHDESK_AGENT_IMAGE", "patchdesk-agent:local"),
             agent_model=values.get("PATCHDESK_AGENT_MODEL", "claude-opus-5-5"),
+            agent_variant=variant,
             anthropic_api_key=values.get("ANTHROPIC_API_KEY", "").strip() or None,
             mcp_token=values.get("PATCHDESK_MCP_TOKEN", "").strip() or None,
             github_token=values.get("PATCHDESK_GITHUB_TOKEN") or None,

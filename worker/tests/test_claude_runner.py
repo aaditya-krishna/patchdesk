@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from patchdesk_worker import claude_runner as cr
+from patchdesk_worker.checkout import Checkout
 from patchdesk_worker.config import ConfigError
 from patchdesk_worker.transcript import (
     GatewayUsage,
@@ -63,6 +65,45 @@ def test_limits_and_permissions_do_not_depend_on_the_ticket() -> None:
         assert flag in joined
     assert "skip-permissions" not in joined and "bypassPermissions" not in joined
     assert "WebFetch" not in joined and "WebSearch" not in joined
+
+
+def test_variants_only_remove_tools_and_say_so() -> None:
+    full = cr.allowed_tools("full")
+    assert full == list(cr.ALLOWED_TOOLS)
+    assert set(full) - set(cr.allowed_tools("no-skill")) == {"Skill(resolve-ticket)"}
+    assert set(full) - set(cr.allowed_tools("no-reviewer")) == {"Agent(patch-reviewer)"}
+    for variant in cr.REMOVED_TOOLS:
+        assert set(cr.allowed_tools(variant)) <= set(full)
+
+    plain = cr.claude_command(TICKET_ID, "model", LIMITS, "no-skill")
+    prompt = plain[plain.index("--print") + 1]
+    assert TICKET_ID in prompt and "/resolve-ticket" not in prompt
+    assert '"regressionTest"' in prompt  # the handoff format comes from the skill itself
+    assert "skip the independent review" in cr.system_prompt("no-reviewer")
+    assert cr.system_prompt("full") == cr.SYSTEM_PROMPT
+
+
+@pytest.mark.parametrize(
+    ("variant", "missing"),
+    [
+        ("full", None),
+        ("no-skill", "skills/resolve-ticket/SKILL.md"),
+        ("no-reviewer", "agents/patch-reviewer.md"),
+    ],
+)
+def test_variants_leave_out_only_their_own_piece(
+    tmp_path: Path, variant: str, missing: str | None
+) -> None:
+    checkout = Checkout(tmp_path, tmp_path / "git", tmp_path, "0" * 40, "b")
+    cr.install_agent_tooling(checkout, variant)
+    pieces = [
+        "skills/resolve-ticket/SKILL.md",
+        "agents/patch-reviewer.md",
+        "agents/bug-investigator.md",
+    ]
+    assert [p for p in pieces if not (tmp_path / ".claude" / p).exists()] == (
+        [missing] if missing else []
+    )
 
 
 def test_agent_environment_has_only_placeholders() -> None:

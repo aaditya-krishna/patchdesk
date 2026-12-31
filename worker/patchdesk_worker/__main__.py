@@ -38,6 +38,7 @@ def create_runner(config: WorkerConfig, sandbox: DockerSandbox) -> Runner:
         mcp_token=config.mcp_token,
         patchdesk_url=config.api_url,
         sandbox=sandbox,
+        variant=config.agent_variant,
     )
 
 

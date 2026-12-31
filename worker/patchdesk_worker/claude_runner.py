@@ -28,6 +28,7 @@ from .transcript import reviewer_verdict as read_verdict
 
 log = logging.getLogger("patchdesk_worker")
 
+SKILL = Path("skills") / "resolve-ticket"
 ANTHROPIC_API = "https://api.anthropic.com"
 GATEWAY_READY_SECONDS = 20
 
@@ -42,25 +43,30 @@ ISOLATED_NETWORK = [
 ]
 
 TOOLS = "Read,Grep,Glob,Edit,Write,Bash,Agent,Skill"
+PERMISSION_MODE = "dontAsk"
 #: Bash is allowed because the container is the boundary: it has no secrets, no
 #: network beyond the gateway, and its results are re-verified elsewhere.
-ALLOWED_TOOLS = ",".join(
-    [
-        "Read",
-        "Grep",
-        "Glob",
-        "Edit(./src/**)",
-        "Edit(./tests/**)",
-        "Edit(./.patchdesk/**)",
-        "Bash",
-        "Agent(bug-investigator)",
-        "Agent(patch-reviewer)",
-        "Skill(resolve-ticket)",
-        "mcp__patchdesk__get_ticket",
-        "mcp__patchdesk__search_resolved_tickets",
-        "mcp__patchdesk__get_run_results",
-    ]
+ALLOWED_TOOLS = (
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit(./src/**)",
+    "Edit(./tests/**)",
+    "Edit(./.patchdesk/**)",
+    "Bash",
+    "Agent(bug-investigator)",
+    "Agent(patch-reviewer)",
+    "Skill(resolve-ticket)",
+    "mcp__patchdesk__get_ticket",
+    "mcp__patchdesk__search_resolved_tickets",
+    "mcp__patchdesk__get_run_results",
 )
+#: Eval variants only ever take tools away.
+REMOVED_TOOLS = {
+    "full": (),
+    "no-skill": ("Skill(resolve-ticket)",),
+    "no-reviewer": ("Agent(patch-reviewer)",),
+}
 
 SYSTEM_PROMPT = (
     "You were started by the PatchDesk worker for an approved patch investigation. No one can "
@@ -92,7 +98,42 @@ def require_docker_engine(version: str) -> None:
         )
 
 
-def claude_command(ticket_id: str, model: str, limits: dict[str, Any]) -> list[str]:
+def allowed_tools(variant: str) -> list[str]:
+    return [tool for tool in ALLOWED_TOOLS if tool not in REMOVED_TOOLS[variant]]
+
+
+def _handoff_format() -> str:
+    """The skill's own description of the handoff, so the no-skill variant writes the same one."""
+    text = (REPO_ROOT / ".claude" / SKILL / "SKILL.md").read_text(encoding="utf8")
+    start, end = text.find("### 8. Handoff"), text.find("## Scripts")
+    if start < 0 or end < start:
+        raise ConfigError("SKILL.md has no handoff section")
+    return text[start:end].strip()
+
+
+def agent_prompt(ticket_id: str, variant: str) -> str:
+    if variant != "no-skill":
+        return f"/resolve-ticket {ticket_id}"
+    return (
+        f"Resolve PatchDesk ticket {ticket_id} in this repository: reproduce the bug with a "
+        "failing regression test, fix it, and write the handoff described below. If you cannot "
+        "reproduce it, change nothing and report that in the handoff. `checks` may be empty.\n\n"
+        + _handoff_format()
+    )
+
+
+def system_prompt(variant: str) -> str:
+    if variant != "no-reviewer":
+        return SYSTEM_PROMPT
+    return (
+        f"{SYSTEM_PROMPT} The patch-reviewer subagent is not available in this run: skip the "
+        "independent review and set `review` to null in the handoff."
+    )
+
+
+def claude_command(
+    ticket_id: str, model: str, limits: dict[str, Any], variant: str = "full"
+) -> list[str]:
     return [
         # Ends the agent even if the worker dies. The worker's own timeout is slightly longer.
         "timeout",
@@ -100,7 +141,7 @@ def claude_command(ticket_id: str, model: str, limits: dict[str, Any]) -> list[s
         str(limits["wallClockSeconds"]),
         "claude",
         "--print",
-        f"/resolve-ticket {ticket_id}",
+        agent_prompt(ticket_id, variant),
         "--output-format",
         "stream-json",
         "--verbose",
@@ -111,11 +152,11 @@ def claude_command(ticket_id: str, model: str, limits: dict[str, Any]) -> list[s
         "--max-budget-usd",
         str(limits["maxBudgetUsd"]),
         "--permission-mode",
-        "dontAsk",
+        PERMISSION_MODE,
         "--tools",
         TOOLS,
         "--allowedTools",
-        ALLOWED_TOOLS,
+        ",".join(allowed_tools(variant)),
         "--setting-sources",
         "project",
         "--strict-mcp-config",
@@ -123,7 +164,7 @@ def claude_command(ticket_id: str, model: str, limits: dict[str, Any]) -> list[s
         "/opt/gateway/mcp.json",
         "--no-session-persistence",
         "--append-system-prompt",
-        SYSTEM_PROMPT,
+        system_prompt(variant),
     ]
 
 
@@ -142,12 +183,14 @@ def agent_environment(model: str) -> dict[str, str]:
     }
 
 
-def install_agent_tooling(checkout: Checkout) -> None:
+def install_agent_tooling(checkout: Checkout, variant: str = "full") -> None:
     """Copies the resolve-ticket skill and the subagents into the checkout's .claude/."""
     source, destination = REPO_ROOT / ".claude", checkout.path / ".claude"
-    skill = Path("skills") / "resolve-ticket"
-    shutil.copytree(source / skill, destination / skill, dirs_exist_ok=True)
+    if variant != "no-skill":
+        shutil.copytree(source / SKILL, destination / SKILL, dirs_exist_ok=True)
     shutil.copytree(source / "agents", destination / "agents", dirs_exist_ok=True)
+    if variant == "no-reviewer":
+        (destination / "agents" / "patch-reviewer.md").unlink()
 
 
 def failure_reason(
@@ -175,8 +218,6 @@ def failure_reason(
 
 
 class ClaudeRunner:
-    name = "claude-code-docker"
-
     def __init__(
         self,
         *,
@@ -187,7 +228,10 @@ class ClaudeRunner:
         patchdesk_url: str,
         sandbox: DockerSandbox,
         model_upstream: str = ANTHROPIC_API,
+        variant: str = "full",
     ) -> None:
+        self.variant = variant
+        self.name = "claude-code-docker" + ("" if variant == "full" else f":{variant}")
         self.image = image
         self.model = model
         self.sandbox = sandbox
@@ -208,7 +252,7 @@ class ClaudeRunner:
         if not installed.ok:
             detail = installed.start_error or installed.stderr[-500:] or installed.stdout[-500:]
             return RunnerResult(failure=("install_failed", f"dependency install failed: {detail}"))
-        install_agent_tooling(checkout)
+        install_agent_tooling(checkout, self.variant)
         context_file = checkout.path / ".patchdesk" / "context.json"
         context_file.write_text(json.dumps(context, indent=2), encoding="utf8")
 
@@ -223,7 +267,9 @@ class ClaudeRunner:
                 ContainerSpec(
                     image=self.image,
                     workdir_mount=checkout.path,
-                    command=claude_command(context["ticket"]["id"], self.model, limits),
+                    command=claude_command(
+                        context["ticket"]["id"], self.model, limits, self.variant
+                    ),
                     network=True,
                     network_name=network,
                     limits=Limits(memory="4g", timeout_seconds=limits["wallClockSeconds"] + 30),
@@ -269,6 +315,12 @@ class ClaudeRunner:
                     "output": usage.output,
                 },
                 "costUsdReportedByClaudeCode": transcript.cost_usd,
+                # As passed on the command line, so runs can be compared.
+                "permissions": {
+                    "mode": PERMISSION_MODE,
+                    "tools": TOOLS.split(","),
+                    "allowedTools": allowed_tools(self.variant),
+                },
                 "deniedTools": transcript.denied_tools,
                 "deniedRequests": usage.denied[:50],
                 "subagents": [

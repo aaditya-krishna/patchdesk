@@ -291,6 +291,8 @@ class _Run:
         blocked = None
         if self.runner.name.startswith("fixture"):
             blocked = "fixture runs never open one"
+        elif ":" in self.runner.name:  # an eval variant, such as claude-code-docker:no-skill
+            blocked = "eval variants never open one"
         elif self.usage.reviewer_verdict != "approve" or handoff.review_verdict != "approve":
             verdict = self.usage.reviewer_verdict or "not recorded"
             blocked = f"the reviewer's verdict was {verdict}"

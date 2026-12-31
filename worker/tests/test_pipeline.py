@@ -326,6 +326,17 @@ def test_fixture_runs_never_open_a_pr(
     assert "fixture runs never open one" in client.completions[0]["summary"]
 
 
+def test_eval_variants_never_open_a_pr(
+    claim: dict[str, Any], client: MockClient, config: WorkerConfig
+) -> None:
+    publisher = MockPublisher()
+    runner = MockRunner(write_fix, write_test, handoff_body=APPROVED)
+    runner.name = "claude-code-docker:no-skill"
+    state = pipeline.process_run(claim, client, config, runner, MockSandbox(), publisher)
+    assert state == "review_required"
+    assert publisher.requests == []
+
+
 def test_publish_failure_keeps_the_verified_change_for_review(
     claim: dict[str, Any], client: MockClient, config: WorkerConfig
 ) -> None:
