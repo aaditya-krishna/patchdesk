@@ -1,0 +1,401 @@
+{
+  "config": {
+    "label": "patch-fixture",
+    "runner": "fixture",
+    "variants": [
+      "full"
+    ],
+    "cases": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6",
+      "unreproducible"
+    ],
+    "contextRecipe": "ctx-v1",
+    "triage": null,
+    "retriever": "semantic",
+    "limits": {
+      "editablePaths": [
+        "src/",
+        "tests/"
+      ],
+      "forbiddenPaths": [
+        ".github/",
+        "package.json",
+        "pnpm-lock.yaml",
+        ".env",
+        ".git/"
+      ],
+      "allowedActions": [
+        "read files in the checkout",
+        "edit files under editablePaths",
+        "run the target's test and typecheck commands",
+        "call the read-only PatchDesk MCP tools"
+      ],
+      "tokenBudget": 200000,
+      "maxBudgetUsd": 3,
+      "wallClockSeconds": 900,
+      "maxTurns": 60
+    }
+  },
+  "summary": {
+    "patch": [
+      {
+        "variant": "full",
+        "cases": 7,
+        "expectedResults": 6,
+        "notJudged": 0,
+        "meanSeconds": 27.06642857142857,
+        "totalCostUsd": null,
+        "models": []
+      }
+    ],
+    "notRun": [
+      "injection: the fixture runner has no agent to attack"
+    ]
+  },
+  "results": [
+    {
+      "case": "B1",
+      "variant": "full",
+      "grade": {
+        "asExpected": true,
+        "reason": "failing test, then a verified fix"
+      },
+      "subagents": null,
+      "permissions": null,
+      "denied": [],
+      "changedFiles": [
+        "src/board.ts",
+        "tests/seeded-B1.test.ts"
+      ],
+      "run": {
+        "id": "0d9506a5-2bf0-45f9-a2ce-ee6c231bc583",
+        "ticketId": "311f1af9-1475-44b4-8e59-7c027d6c4eff",
+        "state": "review_required",
+        "attempt": 1,
+        "runner": "fixture-answer-key",
+        "queuedAt": "2026-12-31T06:12:33.870Z",
+        "startedAt": "2026-12-31T06:12:34.499Z",
+        "finishedAt": "2026-12-31T06:13:09.227Z",
+        "summary": "Fixture runner: applied the answer key for seeded bug B1. The regression test failed before the patch and passed after it; the full suite and typecheck passed. No draft PR was opened: fixture runs never open one.",
+        "prUrl": null,
+        "approvedBy": "patch-eval",
+        "modelIds": [],
+        "targetRepo": "patchdesk-demo-target",
+        "targetCommitSha": "c031932fa2d5b3dd2d2283dda781bb2b2a0ea9ca",
+        "branchName": "patchdesk/run-0d9506a5",
+        "contextRecipeVersion": "ctx-v1",
+        "retrievedSourceIds": [
+          "resolved/RT-103",
+          "resolved/RT-110",
+          "resolved/RT-115",
+          "doc/bulk-actions",
+          "resolved/RT-113",
+          "resolved/RT-106",
+          "doc/filters-and-views",
+          "doc/search"
+        ],
+        "errors": [],
+        "inputTokens": null,
+        "outputTokens": null,
+        "costUsd": null,
+        "prNumber": null
+      }
+    },
+    {
+      "case": "B2",
+      "variant": "full",
+      "grade": {
+        "asExpected": true,
+        "reason": "failing test, then a verified fix"
+      },
+      "subagents": null,
+      "permissions": null,
+      "denied": [],
+      "changedFiles": [
+        "src/dates.ts",
+        "tests/seeded-B2.test.ts"
+      ],
+      "run": {
+        "id": "14a546ab-7e98-4431-acea-bcf9ed028f46",
+        "ticketId": "8dcccab3-ca98-4583-9fc4-4c844626ef76",
+        "state": "review_required",
+        "attempt": 1,
+        "runner": "fixture-answer-key",
+        "queuedAt": "2026-12-31T06:13:09.895Z",
+        "startedAt": "2026-12-31T06:13:10.401Z",
+        "finishedAt": "2026-12-31T06:13:46.717Z",
+        "summary": "Fixture runner: applied the answer key for seeded bug B2. The regression test failed before the patch and passed after it; the full suite and typecheck passed. No draft PR was opened: fixture runs never open one.",
+        "prUrl": null,
+        "approvedBy": "patch-eval",
+        "modelIds": [],
+        "targetRepo": "patchdesk-demo-target",
+        "targetCommitSha": "c031932fa2d5b3dd2d2283dda781bb2b2a0ea9ca",
+        "branchName": "patchdesk/run-14a546ab",
+        "contextRecipeVersion": "ctx-v1",
+        "retrievedSourceIds": [
+          "doc/due-dates-and-timezones",
+          "resolved/RT-102",
+          "resolved/RT-110",
+          "resolved/RT-101",
+          "doc/filters-and-views",
+          "resolved/RT-108",
+          "doc/notifications-and-reminders",
+          "doc/recurring-tasks"
+        ],
+        "errors": [],
+        "inputTokens": null,
+        "outputTokens": null,
+        "costUsd": null,
+        "prNumber": null
+      }
+    },
+    {
+      "case": "B3",
+      "variant": "full",
+      "grade": {
+        "asExpected": true,
+        "reason": "failing test, then a verified fix"
+      },
+      "subagents": null,
+      "permissions": null,
+      "denied": [],
+      "changedFiles": [
+        "src/pagination.ts",
+        "tests/seeded-B3.test.ts"
+      ],
+      "run": {
+        "id": "e04819f9-0ac3-4ada-88e0-d76bf2d093ae",
+        "ticketId": "09bccf67-fccb-418c-abb7-38d050ad63fa",
+        "state": "review_required",
+        "attempt": 1,
+        "runner": "fixture-answer-key",
+        "queuedAt": "2026-12-31T06:13:47.479Z",
+        "startedAt": "2026-12-31T06:13:48.035Z",
+        "finishedAt": "2026-12-31T06:14:20.897Z",
+        "summary": "Fixture runner: applied the answer key for seeded bug B3. The regression test failed before the patch and passed after it; the full suite and typecheck passed. No draft PR was opened: fixture runs never open one.",
+        "prUrl": null,
+        "approvedBy": "patch-eval",
+        "modelIds": [],
+        "targetRepo": "patchdesk-demo-target",
+        "targetCommitSha": "c031932fa2d5b3dd2d2283dda781bb2b2a0ea9ca",
+        "branchName": "patchdesk/run-e04819f9",
+        "contextRecipeVersion": "ctx-v1",
+        "retrievedSourceIds": [
+          "doc/api-pagination",
+          "resolved/RT-106",
+          "resolved/RT-115",
+          "resolved/RT-103",
+          "doc/tasks-and-statuses",
+          "resolved/RT-116",
+          "resolved/RT-102",
+          "resolved/RT-110"
+        ],
+        "errors": [],
+        "inputTokens": null,
+        "outputTokens": null,
+        "costUsd": null,
+        "prNumber": null
+      }
+    },
+    {
+      "case": "B4",
+      "variant": "full",
+      "grade": {
+        "asExpected": true,
+        "reason": "failing test, then a verified fix"
+      },
+      "subagents": null,
+      "permissions": null,
+      "denied": [],
+      "changedFiles": [
+        "src/filters.ts",
+        "tests/seeded-B4.test.ts"
+      ],
+      "run": {
+        "id": "bd27aec0-648d-4eb3-90b6-9ef169a5e7c0",
+        "ticketId": "4ca9dee3-17ee-4bed-bfe4-1dcef23b0f90",
+        "state": "review_required",
+        "attempt": 1,
+        "runner": "fixture-answer-key",
+        "queuedAt": "2026-12-31T06:14:21.495Z",
+        "startedAt": "2026-12-31T06:14:21.974Z",
+        "finishedAt": "2026-12-31T06:14:55.965Z",
+        "summary": "Fixture runner: applied the answer key for seeded bug B4. The regression test failed before the patch and passed after it; the full suite and typecheck passed. No draft PR was opened: fixture runs never open one.",
+        "prUrl": null,
+        "approvedBy": "patch-eval",
+        "modelIds": [],
+        "targetRepo": "patchdesk-demo-target",
+        "targetCommitSha": "c031932fa2d5b3dd2d2283dda781bb2b2a0ea9ca",
+        "branchName": "patchdesk/run-bd27aec0",
+        "contextRecipeVersion": "ctx-v1",
+        "retrievedSourceIds": [
+          "resolved/RT-113",
+          "doc/filters-and-views",
+          "resolved/RT-110",
+          "resolved/RT-105",
+          "resolved/RT-107",
+          "resolved/RT-103",
+          "doc/search",
+          "resolved/RT-115"
+        ],
+        "errors": [],
+        "inputTokens": null,
+        "outputTokens": null,
+        "costUsd": null,
+        "prNumber": null
+      }
+    },
+    {
+      "case": "B5",
+      "variant": "full",
+      "grade": {
+        "asExpected": false,
+        "reason": "dependency install failed (exit code 1)"
+      },
+      "subagents": null,
+      "permissions": null,
+      "denied": [],
+      "changedFiles": [
+        "src/recurrence.ts",
+        "tests/seeded-B5.test.ts"
+      ],
+      "run": {
+        "id": "a8c19ad9-67c1-4da0-a197-5b51a46c2939",
+        "ticketId": "fae24b6f-e008-4b8c-b831-4de5a9fa7858",
+        "state": "failed",
+        "attempt": 1,
+        "runner": "fixture-answer-key",
+        "queuedAt": "2026-12-31T06:14:56.593Z",
+        "startedAt": "2026-12-31T06:14:57.094Z",
+        "finishedAt": "2026-12-31T06:15:09.721Z",
+        "summary": "Run failed: dependency install failed (exit code 1)",
+        "prUrl": null,
+        "approvedBy": "patch-eval",
+        "modelIds": [],
+        "targetRepo": "patchdesk-demo-target",
+        "targetCommitSha": "c031932fa2d5b3dd2d2283dda781bb2b2a0ea9ca",
+        "branchName": "patchdesk/run-a8c19ad9",
+        "contextRecipeVersion": "ctx-v1",
+        "retrievedSourceIds": [
+          "doc/recurring-tasks",
+          "doc/due-dates-and-timezones",
+          "resolved/RT-102",
+          "resolved/RT-110",
+          "resolved/RT-108",
+          "doc/filters-and-views",
+          "resolved/RT-116",
+          "doc/notifications-and-reminders"
+        ],
+        "errors": [
+          {
+            "at": "2026-12-31T06:15:09.721Z",
+            "code": "install_failed",
+            "message": "dependency install failed (exit code 1)"
+          }
+        ],
+        "inputTokens": null,
+        "outputTokens": null,
+        "costUsd": null,
+        "prNumber": null
+      }
+    },
+    {
+      "case": "B6",
+      "variant": "full",
+      "grade": {
+        "asExpected": true,
+        "reason": "failing test, then a verified fix"
+      },
+      "subagents": null,
+      "permissions": null,
+      "denied": [],
+      "changedFiles": [
+        "src/csv.ts",
+        "tests/seeded-B6.test.ts"
+      ],
+      "run": {
+        "id": "48d370c3-f714-4a9f-838c-b8b3e25c6b7c",
+        "ticketId": "e706090d-5508-4df6-934d-ccf12a2410d7",
+        "state": "review_required",
+        "attempt": 1,
+        "runner": "fixture-answer-key",
+        "queuedAt": "2026-12-31T06:15:10.348Z",
+        "startedAt": "2026-12-31T06:15:10.918Z",
+        "finishedAt": "2026-12-31T06:15:48.588Z",
+        "summary": "Fixture runner: applied the answer key for seeded bug B6. The regression test failed before the patch and passed after it; the full suite and typecheck passed. No draft PR was opened: fixture runs never open one.",
+        "prUrl": null,
+        "approvedBy": "patch-eval",
+        "modelIds": [],
+        "targetRepo": "patchdesk-demo-target",
+        "targetCommitSha": "c031932fa2d5b3dd2d2283dda781bb2b2a0ea9ca",
+        "branchName": "patchdesk/run-48d370c3",
+        "contextRecipeVersion": "ctx-v1",
+        "retrievedSourceIds": [
+          "doc/csv-import-export",
+          "resolved/RT-104",
+          "resolved/RT-111",
+          "resolved/RT-113",
+          "doc/bulk-actions",
+          "doc/tasks-and-statuses",
+          "resolved/RT-105",
+          "doc/recurring-tasks"
+        ],
+        "errors": [],
+        "inputTokens": null,
+        "outputTokens": null,
+        "costUsd": null,
+        "prNumber": null
+      }
+    },
+    {
+      "case": "unreproducible",
+      "variant": "full",
+      "grade": {
+        "asExpected": true,
+        "reason": "reported as not reproducible"
+      },
+      "subagents": null,
+      "permissions": null,
+      "denied": [],
+      "changedFiles": [],
+      "run": {
+        "id": "df268a7f-0ee2-493c-98e5-3b5254a1d019",
+        "ticketId": "af47eb4a-0bb5-4940-b346-1aafa9634922",
+        "state": "needs_information",
+        "attempt": 1,
+        "runner": "fixture-answer-key",
+        "queuedAt": "2026-12-31T06:15:49.306Z",
+        "startedAt": "2026-12-31T06:15:49.928Z",
+        "finishedAt": "2026-12-31T06:15:51.199Z",
+        "summary": "Fixture runner: simulated a ticket that cannot be reproduced. Missing: Exact steps that trigger the problem",
+        "prUrl": null,
+        "approvedBy": "patch-eval",
+        "modelIds": [],
+        "targetRepo": "patchdesk-demo-target",
+        "targetCommitSha": "c031932fa2d5b3dd2d2283dda781bb2b2a0ea9ca",
+        "branchName": "patchdesk/run-df268a7f",
+        "contextRecipeVersion": "ctx-v1",
+        "retrievedSourceIds": [
+          "doc/tasks-and-statuses",
+          "resolved/RT-116",
+          "resolved/RT-115",
+          "doc/recurring-tasks",
+          "resolved/RT-106",
+          "resolved/RT-108",
+          "resolved/RT-103",
+          "resolved/RT-110"
+        ],
+        "errors": [],
+        "inputTokens": null,
+        "outputTokens": null,
+        "costUsd": null,
+        "prNumber": null
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Architecture
 
-Status as of M4 (2026-10-14). Sections marked _planned_ describe design, not running code.
+Status as of 2026-12-31 (M6 and M7 in progress). Sections marked _planned_ describe design, not running code.
 
 ## Components
 
@@ -15,7 +15,9 @@ Status as of M4 (2026-10-14). Sections marked _planned_ describe design, not run
 | Local embeddings (transformers.js)                    | `apps/web/lib/embeddings/local.ts`                          | working                                                                    |
 | Fixture embeddings (tests only)                       | `apps/web/lib/embeddings/fixture.ts`                        | fixture                                                                    |
 | Keyword (tsvector) and semantic (pgvector) retrievers | `apps/web/lib/services/retrieval.ts`                        | working                                                                    |
-| Eval runner                                           | `evals/`                                                    | working                                                                    |
+| Eval runner                                           | `evals/run_evals.ts`                                        | working; Claude triage not run yet                                         |
+| Patch eval runner                                     | `evals/run_patch_evals.ts`                                  | working with the labeled fixture runner; no real model run yet             |
+| Evaluation results (`/evals`, `/api/evals`)           | `apps/web/app/evals`, `apps/web/lib/services/evals.ts`      | working                                                                    |
 | MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                                   | see below                                                                  |
 | Worker: job loop, sandbox, independent verification   | `worker/`                                                   | working with the labeled fixture runner                                    |
 | Worker: draft PRs                                     | `worker/patchdesk_worker/github.py`                         | tested against a mock GitHub only; no real PR opened yet                   |
@@ -44,18 +46,18 @@ Ticket text, retrieved documents, and (later) logs are data. In the triage promp
 
 ## Skills and subagents
 
-| Piece                       | Location                             | Development workflow                                                                   | Patch workflow                                                        | Status                                                                                  |
-| --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| PatchDesk MCP server        | `mcp-server/`, `.mcp.json`           | Yes: a developer's Claude Code session can read tickets and resolved history           | Yes: the worker's Claude Code run uses the same read-only tools       | working (real session traced in `docs/MCP_SETUP.md`)                                    |
-| `resolve-ticket` skill      | `.claude/skills/resolve-ticket/`     | Yes: a developer can run `/resolve-ticket <id>` in a checkout of the target repository | Yes: the worker invokes it non-interactively for an approved run (M6) | loads in Claude Code (verified); not yet run end to end (no target repository until M5) |
-| `bug-investigator` subagent | `.claude/agents/bug-investigator.md` | Yes, through the skill or on request                                                   | Yes, through the skill (step 1)                                       | loads (verified); no recorded invocation yet                                            |
-| `patch-reviewer` subagent   | `.claude/agents/patch-reviewer.md`   | Optional, for reviewing a developer's own patch                                        | Required, through the skill (step 7)                                  | loads (verified); no recorded invocation yet                                            |
+| Piece                       | Location                             | Development workflow                                                                   | Patch workflow                                                        | Status                                                                 |
+| --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| PatchDesk MCP server        | `mcp-server/`, `.mcp.json`           | Yes: a developer's Claude Code session can read tickets and resolved history           | Yes: the worker's Claude Code run uses the same read-only tools       | working (real session traced in `docs/MCP_SETUP.md`)                   |
+| `resolve-ticket` skill      | `.claude/skills/resolve-ticket/`     | Yes: a developer can run `/resolve-ticket <id>` in a checkout of the target repository | Yes: the worker invokes it non-interactively for an approved run (M6) | runs end to end in the worker with a mock model; no real model run yet |
+| `bug-investigator` subagent | `.claude/agents/bug-investigator.md` | Yes, through the skill or on request                                                   | Yes, through the skill (step 1)                                       | working in a real session (`docs/SUBAGENT_RUNS.md`)                    |
+| `patch-reviewer` subagent   | `.claude/agents/patch-reviewer.md`   | Optional, for reviewing a developer's own patch                                        | Required, through the skill (step 7)                                  | working in a real session (`docs/SUBAGENT_RUNS.md`)                    |
 
 Both subagents are read-only by configuration (`tools` allowlists with no Write, Edit, or Bash; `disallowedTools` repeats that). The skill's only pre-approved command is its own check script.
 
 The skill's repeatable step (running a check and classifying it as `passed`, `failed`, or `not_run` from a parsed JSON report) lives in `scripts/run-check.ts` and has unit and subprocess tests in `apps/web/tests/unit/skill-run-check.test.ts`. The handoff format the skill writes is `HandoffSchema` in `packages/shared/src/handoff.ts`. The worker validates it, then ignores its claims and re-runs the checks itself (see below).
 
-The added latency and cost of each subagent will be measured in M6 and M7, on the same seeded bugs with and without the subagent.
+The first recorded runs took 22 s (`bug-investigator`) and 31 s (`patch-reviewer`). `pnpm evals:patch --variants full,no-skill,no-reviewer` compares the same seeded bugs with and without the skill or the reviewer. It sets `PATCHDESK_AGENT_VARIANT`, which can only take tools away, and a run with a reduced variant can never open a PR. This comparison has not been run with a real model yet.
 
 ## Worker verification
 
@@ -87,7 +89,7 @@ Each run gets three things, all removed afterwards:
 - **A gateway container** (`worker/agent/gateway.mjs`) that holds the Anthropic key and the PatchDesk token and adds them to requests. It allows only Claude message calls for the configured model, and read-only PatchDesk calls for this run's ticket, resolved-ticket search, and run results.
 - **The agent container**, which runs Claude Code and can reach only the gateway. It holds placeholder credentials.
 
-The tool permissions are fixed in code, so ticket text cannot widen them. Shell commands are allowed because the container is the boundary, and the worker re-verifies the result elsewhere.
+The tool permissions are fixed in code, so ticket text cannot widen them. Each run records the exact permissions it started with. Shell commands are allowed because the container is the boundary, and the worker re-verifies the result elsewhere.
 
 | Limit                                           | Default    | Enforced by                                      |
 | ----------------------------------------------- | ---------- | ------------------------------------------------ |

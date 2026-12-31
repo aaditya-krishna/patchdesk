@@ -264,3 +264,37 @@ Started before M6 was complete, at the owner's request, because it needs no cred
 
 - Owner: create a GitHub repository for PatchDesk, so that CI runs (AC-7.3), and review the deployment guide (AC-7.4).
 - The dashboard image is not built in CI.
+
+---
+
+## 2026-12-31 — M6 and M7: everything that needs no credentials
+
+**Delegated to Claude Code:** the evaluation results screen and `/api/evals`, `pnpm evals:patch`, the worker's eval variants, a CI job that builds both images, recorded subagent runs, and documentation updates.
+
+**Written manually:** nothing.
+
+**Verification (actual results):**
+
+- Lint and typecheck pass. Vitest: 236 passed. Worker: 142 passed, 4 skipped; the 2 real-container tests also pass (real Claude Code CLI, **mock** model).
+- `pnpm evals:patch` with the **fixture** runner: 6 of 7 cases ended as expected in the first run and 7 of 7 after the fix below. Both reports are saved. They say nothing about a real agent.
+- Both subagents ran in real Claude Code sessions ($0.49 in total), see `docs/SUBAGENT_RUNS.md` (AC-4.5).
+- Both Docker images build locally, and `actionlint` passes.
+- Playwright: 4 passed, including the new evals screen test.
+- **Not verified:** real Claude triage, a real agent run, a real PR, the comparisons, held-out evals, CI on GitHub, and GitHub sign-in.
+
+**Mistakes caught:**
+
+1. The evaluation results screen and `/api/evals` are in the version 1 scope, but no acceptance criterion covered them, so nobody noticed they were missing. Added as AC-7.6.
+2. The skill told the agent to run `npx vitest`, which cannot start on Windows without a shell. Every check would have been `not_run` for a developer on Windows. The worker's Linux containers hid this.
+3. A dependency install failed because Windows had briefly locked a file. That install runs after the agent, so it could have wasted a paid run. It is now retried once, only for this error. The retry was needed once in the second eval run.
+4. The `patch-reviewer` caught an "ANSWER KEY" comment left in the test file used for its recorded run.
+
+**Decisions and tradeoffs:**
+
+- Patch evals use dev-split tickets only and skip triage, so they measure the agent and not the triage adapter.
+- An eval variant can only remove tools, and it can never open a PR.
+- An unknown result counts as "not judged", never as a pass.
+
+**Follow-ups:**
+
+- The M6 note that run directories are never cleaned up is out of date: the worker deletes each one when its run ends. A crashed worker can still leave one behind.
