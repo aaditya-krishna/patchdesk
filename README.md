@@ -2,7 +2,7 @@
 
 Turns a support ticket into an evidence-backed investigation and, for suitable bugs, a tested **draft** pull request that a developer reviews. PatchDesk never merges.
 
-Status: milestone 5 of 7 (tickets, retrieval, triage with a labeled fixture adapter, a read-only MCP server, the `resolve-ticket` skill and subagents, and a demo target repository with six verified seeded bugs; the Claude triage adapter is built but unverified without an API key). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
+Status: milestone 6 of 7 in progress: Claude has triaged a real ticket, fixed one seeded bug in the pipeline, and the result is a draft pull request. The evaluations with a real model have not been run yet. Milestones 1 to 5 are done (tickets, retrieval, triage with a labeled fixture adapter, a read-only MCP server, the `resolve-ticket` skill and subagents, and a demo target repository with six verified seeded bugs; Claude triage works, but its accuracy has not been measured). See [`docs/ACCEPTANCE_CRITERIA.md`](docs/ACCEPTANCE_CRITERIA.md) for what is verified, and [`CLAUDE.md`](CLAUDE.md) for the full brief and conventions.
 
 ## Local setup
 
@@ -33,13 +33,21 @@ Claude Code picks up the read-only PatchDesk MCP server from `.mcp.json`. It nee
 pnpm evals --split dev --triage fixture          # retrieval + fixture triage baseline
 pnpm evals --split dev --triage claude           # needs Anthropic credentials
 pnpm evals --split heldout --confirm-heldout     # only after dev tuning is frozen
+pnpm evals:patch                                 # investigates the seeded bugs with the fixture runner
+pnpm evals:patch --runner claude --cases B3      # a real agent run; costs money
 ```
 
-Reports are saved in `evals/reports/`. The dataset (48 synthetic cases) is in `evals/datasets/`.
+`evals:patch` needs a running `pnpm dev`, Docker, and no other worker. It never opens a pull request.
+
+Reports are saved in `evals/reports/`, and the dashboard shows them under **Evals**. The dataset (48 synthetic cases) is in `evals/datasets/`.
 
 ## Demo target
 
 `patchdesk-demo-target` is a separate repository. Set `PATCHDESK_TARGET_REPO_PATH` to your checkout, then run `pnpm seeded-bugs:verify` to confirm every seeded bug reproduces and its reference fix passes. The answer key is in [`evals/seeded-bugs/`](evals/seeded-bugs/README.md).
+
+## Deployment
+
+PatchDesk is not deployed. [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) has the instructions and says which parts have been tested.
 
 ## Checks
 

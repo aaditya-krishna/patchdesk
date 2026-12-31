@@ -75,7 +75,7 @@ Verify current official documentation and stable versions before adding or upgra
 | Auth | Auth.js (GitHub provider) with a role check on every server endpoint | Single developer, with `developer` and `viewer` roles |
 | Containers | **Docker**, **Docker Compose** | Reproducible local web, worker, and database setup |
 | CI/CD | **GitHub Actions** | Lint, typecheck, tests, migrations check, eval runs |
-| Cloud (planned) | **GCP**: Cloud Run (web, worker), Cloud SQL for PostgreSQL | Deployment target, documented before it is actually deployed |
+| Cloud (planned) | **GCP**: Cloud Run (web), Compute Engine VM with Docker (worker), Cloud SQL for PostgreSQL | Deployment target, documented before it is actually deployed |
 | Testing | **Vitest** (TS unit/integration), **pytest** (worker), **Playwright** (end-to-end) | Full testing and QA coverage |
 
 ---

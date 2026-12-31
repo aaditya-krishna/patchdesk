@@ -7,7 +7,7 @@
  *                     [--timeout-ms <n>] [--out <result.json>] -- <command> [args...]
  *
  * The command must write a Vitest/Jest-style JSON report to --report, e.g.
- *   npx vitest run --reporter=json --outputFile=<path.json> <file>
+ *   node node_modules/vitest/vitest.mjs run --reporter=json --outputFile=<path.json> <file>
  *
  * Outcome rules (also enforced by the unit tests):
  *   not_run - the command could not start, timed out, was killed, wrote no

@@ -1,0 +1,16 @@
+# Only what the web image needs. In particular, never .env or evals/ (the answer key).
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!tsconfig.json
+!prisma.config.ts
+!prisma
+!packages/shared
+!apps/web
+apps/web/tests
+**/.env*
+**/node_modules
+**/.next
+**/generated

@@ -14,6 +14,9 @@ export default defineConfig([
     "**/next-env.d.ts",
     // Answer-key tests copied into the target repo during verification; they compile there.
     "evals/seeded-bugs/repro/**",
+    // Local Codex tooling copies; the source of truth is .claude/.
+    ".agents/**",
+    ".codex/**",
   ]),
   ...nextVitals,
   ...nextTs,

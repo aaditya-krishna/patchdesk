@@ -1,0 +1,66 @@
+name: evals
+
+# Dev split only. The held-out split is run by hand, once, and never here.
+on:
+  pull_request:
+    paths:
+      - "evals/**"
+      - "knowledge/**"
+      - "apps/web/lib/embeddings/**"
+      - "apps/web/lib/llm/**"
+      - "apps/web/lib/services/retrieval.ts"
+      - "apps/web/lib/services/triage/**"
+      - ".github/workflows/evals.yml"
+  workflow_dispatch:
+    inputs:
+      triage:
+        description: "fixture is free. claude calls the paid API with the ANTHROPIC_API_KEY secret."
+        type: choice
+        options: [fixture, claude]
+        default: fixture
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dev:
+    name: Dev split
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TRIAGE: ${{ inputs.triage || 'fixture' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/models
+          key: embedding-models-${{ hashFiles('.env.example') }}
+      - run: docker compose up -d --wait db
+      - run: pnpm db:deploy
+      - run: pnpm db:generate
+      - run: pnpm knowledge:ingest
+      - name: Run the dev evals
+        env:
+          # Empty unless someone starts a claude run by hand, so pull requests never see the key.
+          ANTHROPIC_API_KEY: ${{ github.event_name == 'workflow_dispatch' && inputs.triage == 'claude' && secrets.ANTHROPIC_API_KEY || '' }}
+        run: >
+          pnpm evals --split dev --triage "$TRIAGE" --retrievers keyword,semantic
+          --triage-retriever semantic --label "ci-$TRIAGE"
+      - name: Show the report
+        run: cat evals/reports/*-dev-ci-"$TRIAGE".md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-report-${{ env.TRIAGE }}
+          path: evals/reports/*-dev-ci-*
+          if-no-files-found: error
+      - name: Fail if Claude triage did not run
+        if: ${{ env.TRIAGE == 'claude' }}
+        run: |
+          if grep -F '**not_run**' evals/reports/*-dev-ci-claude.md; then exit 1; fi

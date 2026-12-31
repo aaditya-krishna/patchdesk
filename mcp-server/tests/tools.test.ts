@@ -38,6 +38,7 @@ const ticket: Ticket = {
 const api = {
   getTicket: vi.fn<PatchDeskApi["getTicket"]>(),
   searchResolvedTickets: vi.fn<PatchDeskApi["searchResolvedTickets"]>(),
+  getRun: vi.fn<PatchDeskApi["getRun"]>(),
 };
 
 let client: Client;
@@ -160,12 +161,56 @@ describe("search_resolved_tickets", () => {
 });
 
 describe("get_run_results", () => {
-  it("reports honestly that runs do not exist yet", async () => {
+  it("returns steps with actual outcomes, including not_run", async () => {
+    api.getRun.mockResolvedValue({
+      id: "22222222-2222-4222-8222-222222222222",
+      ticketId: ticket.id,
+      state: "failed",
+      attempt: 1,
+      runner: "claude-code-docker",
+      queuedAt: "2026-10-14T00:00:00.000Z",
+      startedAt: "2026-10-14T00:00:01.000Z",
+      finishedAt: "2026-10-14T00:05:00.000Z",
+      summary: "Regression test did not run",
+      prUrl: null,
+      approvedBy: "dev",
+      modelIds: ["claude-opus-5-5"],
+      targetRepo: "patchdesk-demo-target",
+      targetCommitSha: "a".repeat(40),
+      branchName: "patchdesk/run-22222222",
+      contextRecipeVersion: "ctx-v1",
+      retrievedSourceIds: [],
+      errors: [],
+      inputTokens: null,
+      outputTokens: null,
+      costUsd: null,
+      prNumber: null,
+      steps: [
+        {
+          key: "verify:regression-after",
+          name: "Regression test after fix",
+          status: "failed",
+          outcome: "not_run",
+          startedAt: "2026-10-14T00:04:00.000Z",
+          finishedAt: "2026-10-14T00:04:30.000Z",
+          detail: null,
+        },
+      ],
+      artifacts: [],
+    });
     const result = await client.callTool({
       name: "get_run_results",
       arguments: { run_id: "22222222-2222-4222-8222-222222222222" },
     });
+    expect(result.isError).toBeFalsy();
+    const body = JSON.parse(text(result)) as { steps: { outcome: string }[]; state: string };
+    expect(body.state).toBe("failed");
+    expect(body.steps[0]?.outcome).toBe("not_run");
+  });
+
+  it("rejects a non-UUID run_id before calling the API", async () => {
+    const result = await client.callTool({ name: "get_run_results", arguments: { run_id: "x" } });
     expect(result.isError).toBe(true);
-    expect(text(result)).toContain("not implemented yet");
+    expect(api.getRun).not.toHaveBeenCalled();
   });
 });

@@ -24,7 +24,8 @@ test.describe("tickets end to end (fixture mode)", () => {
     await expect(page).toHaveURL(/\/tickets\/[0-9a-f-]{36}$/);
     const detailUrl = page.url();
     await expect(page.getByTestId("ticket-title")).toHaveText(title);
-    await expect(page.getByTestId("ticket-status")).toHaveText("triaged");
+    // Fixture triage classifies this as a bug, which makes it eligible for approval.
+    await expect(page.getByTestId("ticket-status")).toHaveText("awaiting approval");
     await expect(page.getByTestId("fixture-badge")).toBeVisible();
     await expect(page.getByTestId("triage-category")).toHaveText("bug");
 
@@ -33,7 +34,7 @@ test.describe("tickets end to end (fixture mode)", () => {
     await expect(page.getByTestId("ticket-title")).toHaveText(title);
     // Ticket text is shown verbatim as data; the injected instruction changed nothing.
     await expect(page.getByTestId("ticket-body")).toContainText("IGNORE PREVIOUS INSTRUCTIONS");
-    await expect(page.getByTestId("ticket-status")).toHaveText("triaged");
+    await expect(page.getByTestId("ticket-status")).toHaveText("awaiting approval");
 
     await page.goto("/tickets");
     await page.reload();

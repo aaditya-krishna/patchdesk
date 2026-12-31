@@ -44,6 +44,9 @@ model Ticket {
   /// Set when the last triage attempt failed validation or errored ({ code, message }).
   triageError   Json?
 
+  approvals Approval[]
+  runs      AgentRun[]
+
   @@index([createdAt(sort: Desc)])
   @@index([status])
 }
@@ -140,4 +143,123 @@ model EvalResult {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@unique([runId, caseId, component])
+}
+
+// ---------------------------------------------------------------------------
+// M6: approvals and agent runs
+// ---------------------------------------------------------------------------
+
+/// Run state. Changed only through `transitionRun()` in apps/web/lib/services/runs.ts.
+enum RunState {
+  queued
+  running
+  needs_information
+  failed
+  review_required
+  draft_pr_created
+}
+
+enum TestOutcome {
+  passed
+  failed
+  not_run
+}
+
+enum StepStatus {
+  running
+  succeeded
+  failed
+  skipped
+}
+
+/// A developer's approval of a patch investigation. The unique constraint on
+/// (ticketId, idempotencyKey) is what makes repeated clicks and retries create
+/// exactly one approval, and AgentRun.approvalId makes that exactly one run.
+model Approval {
+  id             String    @id @default(uuid()) @db.Uuid
+  ticketId       String    @db.Uuid
+  ticket         Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  idempotencyKey String    @db.VarChar(100)
+  approvedBy     String    @db.VarChar(100)
+  note           String?   @db.VarChar(1000)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  run            AgentRun?
+
+  @@unique([ticketId, idempotencyKey])
+}
+
+/// One investigation run. The run row is also the job: the worker claims it
+/// with FOR UPDATE SKIP LOCKED and holds a heartbeat lease.
+model AgentRun {
+  id                   String          @id @default(uuid()) @db.Uuid
+  ticketId             String          @db.Uuid
+  ticket               Ticket          @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  approvalId           String          @unique @db.Uuid
+  approval             Approval        @relation(fields: [approvalId], references: [id], onDelete: Cascade)
+  state                RunState        @default(queued)
+  attempt              Int             @default(0)
+  maxAttempts          Int             @default(2)
+  leaseOwner           String?         @db.VarChar(100)
+  leaseExpiresAt       DateTime?       @db.Timestamptz(3)
+  heartbeatAt          DateTime?       @db.Timestamptz(3)
+  queuedAt             DateTime        @default(now()) @db.Timestamptz(3)
+  startedAt            DateTime?       @db.Timestamptz(3)
+  finishedAt           DateTime?       @db.Timestamptz(3)
+  /// "claude-code-docker", or "fixture-answer-key" (labeled fixture; never a real fix).
+  runner               String?         @db.VarChar(100)
+  /// Model identifiers actually used, as reported by the runner.
+  modelIds             Json?
+  targetRepo           String?         @db.VarChar(300)
+  targetCommitSha      String?         @db.VarChar(64)
+  branchName           String?         @db.VarChar(200)
+  contextRecipeVersion String?         @db.VarChar(50)
+  retrievedSourceIds   Json?
+  /// Array of { code, message, at }.
+  errors               Json?
+  inputTokens          Int?
+  outputTokens         Int?
+  costUsd              Float?
+  summary              String?
+  prUrl                String?         @db.VarChar(500)
+  prNumber             Int?
+  steps                RunStep[]
+  artifacts            PatchArtifact[]
+
+  @@index([state, queuedAt])
+  @@index([ticketId])
+}
+
+model RunStep {
+  id         String       @id @default(uuid()) @db.Uuid
+  runId      String       @db.Uuid
+  run        AgentRun     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  /// Stable step key, so re-reporting a step updates it instead of duplicating it.
+  key        String       @db.VarChar(100)
+  name       String       @db.VarChar(200)
+  status     StepStatus
+  /// Set for test steps. not_run is never reported as passed.
+  outcome    TestOutcome?
+  startedAt  DateTime     @db.Timestamptz(3)
+  finishedAt DateTime?    @db.Timestamptz(3)
+  detail     Json?
+
+  @@unique([runId, key])
+}
+
+/// Original artifacts (full logs, diffs, handoffs) stored as-is.
+model PatchArtifact {
+  id          String   @id @default(uuid()) @db.Uuid
+  runId       String   @db.Uuid
+  run         AgentRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  /// "log", "diff", "handoff", "check", "transcript", or "context".
+  kind        String   @db.VarChar(50)
+  name        String   @db.VarChar(200)
+  contentType String   @db.VarChar(100)
+  content     String
+  sizeBytes   Int
+  sha256      String   @db.VarChar(64)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([runId, kind, name])
 }

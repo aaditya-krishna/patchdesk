@@ -176,3 +176,15 @@ describe("run-check.ts as a script (real subprocesses)", () => {
     expect(run([process.execPath, "-e", "process.exit(0)"]).outcome).toBe("not_run");
   });
 });
+
+describe("SKILL.md", () => {
+  it("documents a check command that starts without a shell on every platform", () => {
+    const skill = fs.readFileSync(
+      path.join(repoRoot, ".claude/skills/resolve-ticket/SKILL.md"),
+      "utf8",
+    );
+    const command = / -- (\S+) /.exec(skill.slice(skill.indexOf("--expect-test")))?.[1];
+    // On Windows, npx and pnpm are .cmd files. spawn cannot start those without a shell.
+    expect(command).toBe("node");
+  });
+});

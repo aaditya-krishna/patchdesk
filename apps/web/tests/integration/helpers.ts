@@ -6,7 +6,7 @@ export async function resetDb(): Promise<void> {
     throw new Error("Refusing to reset a database that is not TEST_DATABASE_URL");
   }
   await getDb().$executeRawUnsafe(
-    'TRUNCATE TABLE "Ticket", "KnowledgeDocument", "DocumentChunk", "EvalResult", "EvalRun", "EvalCase" CASCADE',
+    'TRUNCATE TABLE "PatchArtifact", "RunStep", "AgentRun", "Approval", "Ticket", "KnowledgeDocument", "DocumentChunk", "EvalResult", "EvalRun", "EvalCase" CASCADE',
   );
 }
 
