@@ -172,6 +172,13 @@ class GitHubPublisher:
 
     # --- publishing ---
 
+    def check_access(self) -> None:
+        """Finds a bad token or a renamed repository before a paid run, not after it."""
+        found = self._api("GET", "")
+        name = found.get("full_name") if isinstance(found, dict) else None
+        if not isinstance(name, str) or name.lower() != self.repo.lower():
+            raise PublishError(f"PATCHDESK_GITHUB_REPO is {self.repo}, but GitHub reports {name}")
+
     def publish(
         self, request: DraftRequest, target: Path, run_dir: Path, patch: Path
     ) -> PullRequest:

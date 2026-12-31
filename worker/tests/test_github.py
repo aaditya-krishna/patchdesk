@@ -35,6 +35,7 @@ class MockGitHub:
     requests: list[tuple[str, str, dict[str, str]]] = field(default_factory=list)
     create_status: int = 201
     returns_draft: bool = True
+    full_name: str = "owner/demo"
 
 
 @pytest.fixture
@@ -56,7 +57,7 @@ def mock_github() -> Iterator[MockGitHub]:
             if self.path.startswith("/repos/owner/demo/pulls?"):
                 self._reply(200, state.pulls)
             else:
-                self._reply(200, {"default_branch": "main"})
+                self._reply(200, {"default_branch": "main", "full_name": state.full_name})
 
         def do_POST(self) -> None:
             state.requests.append(("POST", self.path, dict(self.headers)))
@@ -163,6 +164,15 @@ def test_opens_a_draft_with_the_evidence(
     assert "'bug'" in git(["show", "main:src/app.ts"], cwd=remote)
     headers = mock_github.requests[0][2]
     assert headers["X-Github-Api-Version"] == github.API_VERSION
+
+
+def test_startup_check_finds_a_renamed_repository(
+    publisher: github.GitHubPublisher, mock_github: MockGitHub
+) -> None:
+    publisher.check_access()
+    mock_github.full_name = "owner/renamed"
+    with pytest.raises(github.PublishError, match="owner/renamed"):
+        publisher.check_access()
 
 
 def test_retry_reuses_the_branch_and_pull_request(

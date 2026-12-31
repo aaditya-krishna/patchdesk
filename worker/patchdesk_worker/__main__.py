@@ -10,7 +10,7 @@ import time
 from .checkout import head_commit
 from .claude_runner import ClaudeRunner
 from .config import ConfigError, WorkerConfig
-from .github import GitHubPublisher
+from .github import GitHubPublisher, PublishError
 from .jobs import ApiError, PatchDeskClient
 from .pipeline import process_run
 from .runner import FixtureRunner, Runner
@@ -64,7 +64,9 @@ def main(argv: list[str] | None = None) -> int:
             runner.check_engine()
         head_commit(config.target_repo_path)
         publisher = create_publisher(config)
-    except (ConfigError, RuntimeError, ValueError) as error:
+        if publisher is not None:
+            publisher.check_access()
+    except (ConfigError, PublishError, RuntimeError, ValueError) as error:
         log.error("cannot start: %s", error)
         return 2
     client = PatchDeskClient(config.api_url, config.worker_token, config.worker_id)
