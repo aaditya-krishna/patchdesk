@@ -32,6 +32,9 @@ export default async function RootLayout({
             <Link href="/tickets" className="text-sm text-zinc-600 dark:text-zinc-300">
               Inbox
             </Link>
+            <Link href="/evals" className="text-sm text-zinc-600 dark:text-zinc-300">
+              Evals
+            </Link>
             <span className="ml-auto text-sm text-zinc-500" data-testid="actor">
               {actor ? `${actor.login} (${actor.role})` : "Not signed in"}
             </span>
