@@ -4,24 +4,24 @@ Status as of 2026-12-31 (M6 and M7 in progress). Sections marked _planned_ descr
 
 ## Components
 
-| Component                                             | Location                                                    | Status                                                                     |
-| ----------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Dashboard and REST API (Next.js 16 App Router)        | `apps/web`                                                  | working                                                                    |
-| PostgreSQL 17 + pgvector 0.8.7 (Docker Compose)       | `docker-compose.yml`                                        | working                                                                    |
-| Ticket services and lifecycle                         | `apps/web/lib/services/tickets.ts`                          | working                                                                    |
-| Fixture triage adapter                                | `apps/web/lib/services/triage/fixture.ts`                   | fixture                                                                    |
-| Claude triage adapter                                 | `apps/web/lib/llm/claude-triage.ts`                         | working in tests with mocks; **real API call unverified** (no credentials) |
-| Knowledge ingestion and chunking                      | `apps/web/lib/knowledge`                                    | working                                                                    |
-| Local embeddings (transformers.js)                    | `apps/web/lib/embeddings/local.ts`                          | working                                                                    |
-| Fixture embeddings (tests only)                       | `apps/web/lib/embeddings/fixture.ts`                        | fixture                                                                    |
-| Keyword (tsvector) and semantic (pgvector) retrievers | `apps/web/lib/services/retrieval.ts`                        | working                                                                    |
-| Eval runner                                           | `evals/run_evals.ts`                                        | working; Claude triage not run yet                                         |
-| Patch eval runner                                     | `evals/run_patch_evals.ts`                                  | working with the labeled fixture runner; no real model run yet             |
-| Evaluation results (`/evals`, `/api/evals`)           | `apps/web/app/evals`, `apps/web/lib/services/evals.ts`      | working                                                                    |
-| MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                                   | see below                                                                  |
-| Worker: job loop, sandbox, independent verification   | `worker/`                                                   | working with the labeled fixture runner                                    |
-| Worker: draft PRs                                     | `worker/patchdesk_worker/github.py`                         | tested against a mock GitHub only; no real PR opened yet                   |
-| Worker: Claude Code runner                            | `worker/patchdesk_worker/claude_runner.py`, `worker/agent/` | works with the real CLI and a mock model; no real model run yet            |
+| Component                                             | Location                                                    | Status                                                           |
+| ----------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| Dashboard and REST API (Next.js 16 App Router)        | `apps/web`                                                  | working                                                          |
+| PostgreSQL 17 + pgvector 0.8.7 (Docker Compose)       | `docker-compose.yml`                                        | working                                                          |
+| Ticket services and lifecycle                         | `apps/web/lib/services/tickets.ts`                          | working                                                          |
+| Fixture triage adapter                                | `apps/web/lib/services/triage/fixture.ts`                   | fixture                                                          |
+| Claude triage adapter                                 | `apps/web/lib/llm/claude-triage.ts`                         | working; accuracy not measured yet                               |
+| Knowledge ingestion and chunking                      | `apps/web/lib/knowledge`                                    | working                                                          |
+| Local embeddings (transformers.js)                    | `apps/web/lib/embeddings/local.ts`                          | working                                                          |
+| Fixture embeddings (tests only)                       | `apps/web/lib/embeddings/fixture.ts`                        | fixture                                                          |
+| Keyword (tsvector) and semantic (pgvector) retrievers | `apps/web/lib/services/retrieval.ts`                        | working                                                          |
+| Eval runner                                           | `evals/run_evals.ts`                                        | working; Claude triage not run yet                               |
+| Patch eval runner                                     | `evals/run_patch_evals.ts`                                  | working with the labeled fixture runner; no real model run yet   |
+| Evaluation results (`/evals`, `/api/evals`)           | `apps/web/app/evals`, `apps/web/lib/services/evals.ts`      | working                                                          |
+| MCP server, skill, subagents                          | `mcp-server/`, `.claude/`                                   | see below                                                        |
+| Worker: job loop, sandbox, independent verification   | `worker/`                                                   | working with the labeled fixture runner                          |
+| Worker: draft PRs                                     | `worker/patchdesk_worker/github.py`                         | working; one real draft PR so far, published by hand after a run |
+| Worker: Claude Code runner                            | `worker/patchdesk_worker/claude_runner.py`, `worker/agent/` | working; one real run so far (seeded bug B3)                     |
 
 ## Triage flow
 
@@ -46,12 +46,12 @@ Ticket text, retrieved documents, and (later) logs are data. In the triage promp
 
 ## Skills and subagents
 
-| Piece                       | Location                             | Development workflow                                                                   | Patch workflow                                                        | Status                                                                 |
-| --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| PatchDesk MCP server        | `mcp-server/`, `.mcp.json`           | Yes: a developer's Claude Code session can read tickets and resolved history           | Yes: the worker's Claude Code run uses the same read-only tools       | working (real session traced in `docs/MCP_SETUP.md`)                   |
-| `resolve-ticket` skill      | `.claude/skills/resolve-ticket/`     | Yes: a developer can run `/resolve-ticket <id>` in a checkout of the target repository | Yes: the worker invokes it non-interactively for an approved run (M6) | runs end to end in the worker with a mock model; no real model run yet |
-| `bug-investigator` subagent | `.claude/agents/bug-investigator.md` | Yes, through the skill or on request                                                   | Yes, through the skill (step 1)                                       | working in a real session (`docs/SUBAGENT_RUNS.md`)                    |
-| `patch-reviewer` subagent   | `.claude/agents/patch-reviewer.md`   | Optional, for reviewing a developer's own patch                                        | Required, through the skill (step 7)                                  | working in a real session (`docs/SUBAGENT_RUNS.md`)                    |
+| Piece                       | Location                             | Development workflow                                                                   | Patch workflow                                                        | Status                                               |
+| --------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------- |
+| PatchDesk MCP server        | `mcp-server/`, `.mcp.json`           | Yes: a developer's Claude Code session can read tickets and resolved history           | Yes: the worker's Claude Code run uses the same read-only tools       | working (real session traced in `docs/MCP_SETUP.md`) |
+| `resolve-ticket` skill      | `.claude/skills/resolve-ticket/`     | Yes: a developer can run `/resolve-ticket <id>` in a checkout of the target repository | Yes: the worker invokes it non-interactively for an approved run (M6) | working in the worker (one real run)                 |
+| `bug-investigator` subagent | `.claude/agents/bug-investigator.md` | Yes, through the skill or on request                                                   | Yes, through the skill (step 1)                                       | working in a real session (`docs/SUBAGENT_RUNS.md`)  |
+| `patch-reviewer` subagent   | `.claude/agents/patch-reviewer.md`   | Optional, for reviewing a developer's own patch                                        | Required, through the skill (step 7)                                  | working in a real session (`docs/SUBAGENT_RUNS.md`)  |
 
 Both subagents are read-only by configuration (`tools` allowlists with no Write, Edit, or Bash; `disallowedTools` repeats that). The skill's only pre-approved command is its own check script.
 

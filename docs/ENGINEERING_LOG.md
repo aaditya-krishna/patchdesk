@@ -298,3 +298,28 @@ Started before M6 was complete, at the owner's request, because it needs no cred
 **Follow-ups:**
 
 - The M6 note that run directories are never cleaned up is out of date: the worker deletes each one when its run ends. A crashed worker can still leave one behind.
+
+---
+
+## 2026-12-31 — M6: first real runs
+
+**Delegated to Claude Code:** pushing both repositories, the first real triage and agent run, publishing the draft PR, and the startup check below.
+
+**Done by the owner:** the API key, both GitHub repositories, the GitHub token, and the PatchDesk pull request.
+
+**Verification (actual results):**
+
+- Real triage (`claude-opus-5-5`) of the EV-003 ticket text: `bug`, high severity, 13.8 s. It cited `doc/api-pagination` and said that the root cause was not established.
+- Real agent run `56bc3f2a` on seeded bug B3: 144 s, 17 turns, $0.50 by Claude Code's own estimate. The regression test failed before the patch and passed after it. The full suite (23 tests) and typecheck passed. `bug-investigator` took 15.8 s and `patch-reviewer` 16.3 s. No tool or request was denied.
+- Draft PR: https://github.com/aaditya-krishna/patchdesk-demo-target/pull/1. Publishing again returned the same PR and created no second branch.
+- The first CI runs passed in both repositories.
+- This is one run on one easy bug. It does not show how often the agent succeeds.
+
+**Mistakes caught:**
+
+1. The worker could not open the PR itself, because the demo repository was renamed during the run and GitHub answered with a redirect. The run ended in `review_required` with the reason recorded. The draft PR was then opened with the worker's own publishing code from the run's stored patch, and the run was moved to `draft_pr_created` through `transitionRun`. **The worker has therefore not yet opened a real PR without help.**
+2. The worker checked its GitHub settings only after the paid run. It now checks the token and the repository name before it claims a run.
+
+**Follow-ups:**
+
+- There is no command or button to publish a run that is waiting in `review_required`. It was done by hand here.
