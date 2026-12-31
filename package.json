@@ -20,6 +20,7 @@
     "db:seed": "tsx --conditions=react-server prisma/seed.ts",
     "knowledge:ingest": "tsx --conditions=react-server apps/web/scripts/ingest-knowledge.ts",
     "evals": "tsx --conditions=react-server evals/run_evals.ts",
+    "evals:patch": "tsx --conditions=react-server evals/run_patch_evals.ts",
     "seeded-bugs:verify": "tsx evals/seeded-bugs/verify.ts"
   },
   "devDependencies": {
